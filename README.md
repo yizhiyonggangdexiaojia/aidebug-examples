@@ -23,7 +23,7 @@ RPC 另外需要能运行 ADB 的电脑，以及 Python 3.9+ 或 Node 18+。
 
 1. 从 aidebug 发行方获取管理 APK。在手机安装管理 App，输入有效激活码，
    再点“运行组件 → 安装／更新”，最后启动服务。
-2. 从 [v0.3.0 Release](https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/tag/v0.3.0)
+2. 从 [v0.3.1 Release](https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/tag/v0.3.1)
    下载 `aidebug-demo.apk` 和需要的模块 ZIP。安装演示 App；它不申请联网、存储或 root 权限。
 3. 导入需要的模块，选择演示 App `dev.aidebug.examples.demo` 的作用域和
    `spawn` 模式，再手动开启。五个 ZIP 都带 `disable`，导入后默认关闭。
@@ -43,7 +43,7 @@ Root Manager 与 HMA；可直接选择作用域后手动开启，也可以按插
 git clone https://github.com/yizhiyonggangdexiaojia/aidebug-examples.git
 cd aidebug-examples
 mkdir -p dist
-RELEASE_URL="https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/download/v0.3.0"
+RELEASE_URL="https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/download/v0.3.1"
 curl -fL "$RELEASE_URL/aidebug-demo.apk" -o dist/aidebug-demo.apk
 adb devices -l
 export SERIAL="替换成 adb devices 输出的设备序列号"
@@ -142,3 +142,4 @@ v0.3.0 将三个示例移入 `example/`，在 `plugin/` 增加三个完整插件
 本版检查了源码语法、类型声明、文档链接、五个模块 ZIP 和 HMA 的真实 DEX 构建；
 演示 APK 与 SDK 安装包沿用之前发布并校验的产物。
 本版尚未重新完成真机验收，教程中的日志是预期格式。
+v0.3.1 修正 GitHub Actions 的 Android SDK 安装配置，分发产物与 v0.3.0 一致。
