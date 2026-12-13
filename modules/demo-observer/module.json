@@ -1,0 +1,13 @@
+{
+  "id": "aidebug-demo-observer",
+  "name": "Demo Java Observer",
+  "version": "0.1.0",
+  "versionCode": 1,
+  "author": "aidebug examples",
+  "description": "在演示 App 中观察 Activity.onCreate 生命周期",
+  "entry": "module.js",
+  "apps": {
+    "dev.aidebug.examples.demo": { "mode": "spawn" }
+  },
+  "config": {}
+}

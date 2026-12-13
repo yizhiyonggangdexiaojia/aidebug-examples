@@ -1,0 +1,13 @@
+{
+  "name": "aidebug-examples",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Runnable Android ARM64 instrumentation examples for aidebug",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check": "python3 tools/check.py"
+  }
+}

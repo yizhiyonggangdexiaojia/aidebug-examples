@@ -1,0 +1,13 @@
+{
+  "id": "aidebug-demo-companion",
+  "name": "Demo Root Companion",
+  "version": "0.1.0",
+  "versionCode": 1,
+  "author": "aidebug examples",
+  "description": "按需连接 Root Companion，读取该进程自身身份并显式关闭",
+  "entry": "module.js",
+  "apps": {
+    "dev.aidebug.examples.demo": { "mode": "spawn" }
+  },
+  "config": {}
+}
