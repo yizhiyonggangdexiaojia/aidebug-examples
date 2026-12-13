@@ -5,7 +5,7 @@
 | 例子 | 做什么 | 入口 |
 | --- | --- | --- |
 | [open + Activity Hook](open-activity/README.md) | 在同一个模块中 Hook `libc.so!open` 和 `Activity.onCreate(Bundle)` | CLI `run --spawn` 或手机导入模块 |
-| [Root Companion](root-companion/README.md) | 创建独立 root 进程，同步执行 JS、调用 Native API、读取文件，最后显式关闭 | Node CLI 同步 spawn 模块，或手机导入模块 |
+| [Root Companion](root-companion/README.md) | 在独立 root 进程中执行 `ls /data/local/tmp`，打印结果并关闭连接 | Node CLI 同步 spawn 模块，或手机导入模块 |
 | [RPC](rpc/README.md) | Python 和 Node 调用同一份 `rpc.exports`，接收消息并清理会话 | 电脑运行 `rpc/python.py` 或 `rpc/node.js` |
 
 本仓库的示例代码采用 MIT 许可证。GitHub Releases 同时提供 Python wheel 和 Node
@@ -19,7 +19,7 @@ RPC 另外需要能运行 ADB 的电脑，以及 Python 3.9+ 或 Node 18+。
 
 1. 从 aidebug 发行方获取管理 APK。在手机安装管理 App，输入有效激活码，
    再点“运行组件 → 安装／更新”，最后启动服务。
-2. 从 [v0.2.2 Release](https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/tag/v0.2.2)
+2. 从 [v0.2.3 Release](https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/tag/v0.2.3)
    下载 `aidebug-demo.apk` 和两个模块 ZIP。安装演示 App；它不申请联网、存储或 root 权限。
 3. 导入需要的模块，选择演示 App `dev.aidebug.examples.demo` 的作用域和
    `spawn` 模式，再手动开启。两个 ZIP 都带 `disable`，导入后默认关闭。
@@ -37,7 +37,7 @@ Root Manager 和 HMA 首次安装默认关闭；这三个例子无需开启它�
 git clone https://github.com/yizhiyonggangdexiaojia/aidebug-examples.git
 cd aidebug-examples
 mkdir -p dist
-RELEASE_URL="https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/download/v0.2.2"
+RELEASE_URL="https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/download/v0.2.3"
 curl -fL "$RELEASE_URL/aidebug-demo.apk" -o dist/aidebug-demo.apk
 adb devices -l
 export SERIAL="替换成 adb devices 输出的设备序列号"
@@ -129,6 +129,6 @@ Release 另附两个 SDK 安装包和 `SHA256SUMS`。
 
 本版已检查源码语法、模块结构和文档链接，并编译、校验演示 APK。
 Hook 与 Companion 沿用 aidebug 现有实现；RPC 客户端沿用此前实机通过的调用流程。
-v0.2.2 统一使用 `console.log`，更新 RPC 日志接收并附带代码提示。
-APK 和 SDK 沿用 v0.2.0，两个模块 ZIP 已按本版脚本重新打包。
+v0.2.3 将 Root Companion 简化为执行 `ls /data/local/tmp`，保留 `console.log`、
+代码提示和全部 spawn 命令。Root Companion ZIP 已重新打包，其他产物沿用 v0.2.2。
 重组后的示例尚未重新完成真机验收，教程中的日志是预期格式，不是本版实测记录。

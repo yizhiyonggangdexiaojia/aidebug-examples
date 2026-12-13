@@ -1,10 +1,10 @@
 {
   "id": "aidebug-root-companion",
   "name": "Root Companion",
-  "version": "0.2.2",
-  "versionCode": 3,
+  "version": "0.2.3",
+  "versionCode": 4,
   "author": "aidebug examples",
-  "description": "创建独立 root 进程，同步执行 JS、调用 Native API、读取文件并显式关闭",
+  "description": "在独立 root 进程中执行 ls /data/local/tmp，打印结果并显式关闭",
   "entry": "module.js",
   "apps": {
     "dev.aidebug.examples.demo": { "mode": "spawn" }
