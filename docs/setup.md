@@ -16,11 +16,18 @@ SDK 不会替你安装运行组件或自动启动服务。管理 App 的开机�
 
 ## 电脑
 
+Python 和 Node SDK 安装包均可从
+[GitHub Release](https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/tag/v0.1.0)
+下载。以下命令在示例仓库根目录运行。
+
 Python SDK：
 
 ```bash
+mkdir -p dist
+curl -fL https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/download/v0.1.0/aidebug-0.9.0-py3-none-any.whl \
+  -o dist/aidebug-0.9.0-py3-none-any.whl
 python3 -m venv .venv
-.venv/bin/python -m pip install /path/to/aidebug-0.9.0-py3-none-any.whl
+.venv/bin/python -m pip install dist/aidebug-0.9.0-py3-none-any.whl
 .venv/bin/aidebug --version
 adb devices -l
 ```
@@ -28,11 +35,15 @@ adb devices -l
 Node SDK：
 
 ```bash
-npm install --no-save /path/to/aidebug-0.9.0.tgz
+mkdir -p dist
+curl -fL https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/download/v0.1.0/aidebug-0.9.0.tgz \
+  -o dist/aidebug-0.9.0.tgz
+npm install --no-save ./dist/aidebug-0.9.0.tgz
 node clients/node-rpc.js --serial "$SERIAL"
 ```
 
-`/path/to/...` 是从 aidebug 发行方获得的文件，不是这个示例仓库里的文件。
+SDK 包含配套运行组件，安装后仍需手机上的 aidebug 管理 App、有效收费授权与已启动的服务。
+示例源码的 MIT 许可证不适用于 SDK 安装包；Native 核心源码和授权密钥不随 Release 发布。
 
 ## 常见错误
 

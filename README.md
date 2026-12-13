@@ -3,29 +3,33 @@
 通过一个演示 App 学习 aidebug：查看进程、读写内存、调用 Native 函数、安装
 Native / Java Hook，再用 Python、Node 和持久模块组织脚本。
 
-本仓库的示例代码采用 MIT 许可证。aidebug 管理 App 和 SDK 是独立的工具发行物，
-使用其自身的授权规则；从 aidebug 发行方获取 APK、Python wheel 或 Node 包。
-这里不包含工具的运行组件、激活码或资源解密密钥。
+本仓库的示例代码采用 MIT 许可证。GitHub Releases 同时提供 Python wheel 和 Node
+SDK 安装包，包内包含配套运行组件，沿用 aidebug 的收费授权规则，不适用示例的 MIT
+许可证。管理 APK 由 aidebug 发行方提供；这里不包含 Native 核心源码、激活码或资源解密密钥。
 
 ## 快速上手
 
 需要一台已配置 aidebug 的 Android ARM64 设备、一台能运行 ADB 的电脑，
 以及 Python 3.9+；Node 示例另外需要 Node 18+。
 
-1. 从 aidebug 发行方获取管理 APK 和 SDK。在手机安装管理 App，输入有效激活码，
+1. 从 aidebug 发行方获取管理 APK。在手机安装管理 App，输入有效激活码，
    再点“运行组件 → 安装／更新”，最后启动服务。
 2. 克隆本仓库，从 [Releases](https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases)
-   下载 `aidebug-demo.apk`。演示 App 不申请联网、存储或 root 权限。
+   下载演示 APK 和 SDK 安装包，也可以使用下面的命令。演示 App 不申请联网、存储或 root 权限。
 3. 在电脑安装 Python SDK，并安装演示 App：
 
 ```bash
 git clone https://github.com/yizhiyonggangdexiaojia/aidebug-examples.git
 cd aidebug-examples
+mkdir -p dist
+RELEASE_URL="https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/download/v0.1.0"
+curl -fL "$RELEASE_URL/aidebug-0.9.0-py3-none-any.whl" -o dist/aidebug-0.9.0-py3-none-any.whl
+curl -fL "$RELEASE_URL/aidebug-demo.apk" -o dist/aidebug-demo.apk
 python3 -m venv .venv
-.venv/bin/python -m pip install /path/to/aidebug-0.9.0-py3-none-any.whl
+.venv/bin/python -m pip install dist/aidebug-0.9.0-py3-none-any.whl
 adb devices -l
 export SERIAL="替换成 adb devices 输出的设备序列号"
-adb -s "$SERIAL" install -r /path/to/aidebug-demo.apk
+adb -s "$SERIAL" install -r dist/aidebug-demo.apk
 ```
 
 4. 启动第一个示例：
@@ -99,10 +103,13 @@ adb -s "$SERIAL" shell am start -n dev.aidebug.examples.demo/.MainActivity
 .venv/bin/python clients/python-rpc.py --serial "$SERIAL" --attach
 ```
 
-Node 客户端使用同一个 `scripts/06-rpc.js`：
+Node SDK 安装包也在同一个 Release 中，客户端使用相同的 `scripts/06-rpc.js`：
 
 ```bash
-npm install --no-save /path/to/aidebug-0.9.0.tgz
+mkdir -p dist
+curl -fL https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/download/v0.1.0/aidebug-0.9.0.tgz \
+  -o dist/aidebug-0.9.0.tgz
+npm install --no-save ./dist/aidebug-0.9.0.tgz
 node clients/node-rpc.js --serial "$SERIAL"
 ```
 
