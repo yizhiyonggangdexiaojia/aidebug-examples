@@ -1,3 +1,4 @@
+/// <reference path="../types/runtime.d.ts" />
 'use strict';
 
 (function () {
@@ -17,7 +18,7 @@
         } finally {
             Memory.free(text);
         }
-        send({ example: 'open-activity', message: message });
+        console.log({ example: 'open-activity', message: message });
     }
 
     Interceptor.attach(Module.getExportByName('libc.so', 'open'), {

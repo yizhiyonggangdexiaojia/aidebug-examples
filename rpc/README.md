@@ -19,7 +19,7 @@ node rpc/node.js --serial "$SERIAL"
 1. 创建 Session 并 `open()`，默认使用 spawn。
 2. 创建脚本、订阅 `message`、加载脚本，随后恢复暂停的 App。
 3. 调用 `add(7, 5)`、`echo("hello")`、`pid()` 并核对返回值。
-4. 调用 `emit()`，等待收到 `rpc-message`。
+4. 调用 `emit()`，等待收到 `console.log` 输出的 `rpc-message` 日志。
 5. 卸载、移除脚本，关闭自己的 Session。
 
 ## 核对结果
@@ -28,14 +28,16 @@ node rpc/node.js --serial "$SERIAL"
 
 ```text
 Session: <实际 PID> <实际状态>
-Message: ... rpc-ready ...
-Message: ... rpc-message ...
+Log: rpc-ready <实际 PID>
+Log: rpc-message <实际 PID>
 add(7, 5) = 12
 RPC round-trip complete
 ```
 
 `add` 是在目标进程 JS 运行时执行的加法；`pid()` 返回目标 App 的实际 PID。
-客户端不仅核对 RPC 返回值，也等待消息送达，超时会报错。
+客户端不仅核对 RPC 返回值，也等待日志送达，超时会报错。
+脚本统一使用 `console.log`，SDK 的 `message` 回调中收到的是
+`type: "log"`、文本位于 `message` 字段的事件。
 
 已有运行中的演示 App 可以 attach：
 

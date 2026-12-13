@@ -1,8 +1,8 @@
 {
   "id": "aidebug-open-activity",
   "name": "open + Activity Hook",
-  "version": "0.2.0",
-  "versionCode": 2,
+  "version": "0.2.2",
+  "versionCode": 3,
   "author": "aidebug examples",
   "description": "通过 TextShadow 观察 libc open 和 Activity.onCreate 的真实调用",
   "entry": "module.js",

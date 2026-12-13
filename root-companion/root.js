@@ -1,3 +1,4 @@
+/// <reference path="../types/runtime.d.ts" />
 'use strict';
 
 // 此文件在独立的 root 进程中运行；模块和指针也属于该进程。

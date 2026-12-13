@@ -1,3 +1,4 @@
+/// <reference path="../types/runtime.d.ts" />
 'use strict';
 
 (function () {
@@ -14,7 +15,7 @@
         } finally {
             Memory.free(text);
         }
-        send({ example: 'root-companion', value: value });
+        console.log({ example: 'root-companion', value: value });
     }
 
     // 每次连接创建独立的 root 进程；root.js 在 execJS 前完成初始化。

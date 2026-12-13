@@ -20,10 +20,9 @@ def main():
     def on_message(message, data):
         if message.get("type") == "error":
             print("Script error:", message)
-        elif message.get("type") == "send":
-            print("Message:", message["payload"])
-            payload = message["payload"]
-            if isinstance(payload, dict) and payload.get("example") == "rpc-message":
+        elif message.get("type") == "log":
+            print("Log:", message["message"])
+            if message["message"] == "rpc-message " + str(session.pid):
                 message_received.set()
 
     with Session(serial=args.serial, package=PACKAGE,

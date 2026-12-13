@@ -19,7 +19,7 @@ RPC 另外需要能运行 ADB 的电脑，以及 Python 3.9+ 或 Node 18+。
 
 1. 从 aidebug 发行方获取管理 APK。在手机安装管理 App，输入有效激活码，
    再点“运行组件 → 安装／更新”，最后启动服务。
-2. 从 [v0.2.1 Release](https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/tag/v0.2.1)
+2. 从 [v0.2.2 Release](https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/tag/v0.2.2)
    下载 `aidebug-demo.apk` 和两个模块 ZIP。安装演示 App；它不申请联网、存储或 root 权限。
 3. 导入需要的模块，选择演示 App `dev.aidebug.examples.demo` 的作用域和
    `spawn` 模式，再手动开启。两个 ZIP 都带 `disable`，导入后默认关闭。
@@ -37,7 +37,7 @@ Root Manager 和 HMA 首次安装默认关闭；这三个例子无需开启它�
 git clone https://github.com/yizhiyonggangdexiaojia/aidebug-examples.git
 cd aidebug-examples
 mkdir -p dist
-RELEASE_URL="https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/download/v0.2.1"
+RELEASE_URL="https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/download/v0.2.2"
 curl -fL "$RELEASE_URL/aidebug-demo.apk" -o dist/aidebug-demo.apk
 adb devices -l
 export SERIAL="替换成 adb devices 输出的设备序列号"
@@ -91,10 +91,35 @@ node rpc/node.js --serial "$SERIAL"
 Companion 的命令见[命令行同步并以 spawn 启动](root-companion/README.md#命令行同步并以-spawn-启动)：
 先用 Node CLI 安装、绑定和同步模块，再启动 App，由设备服务加载模块并建立 root 连接。
 
+## 编辑器代码提示
+
+仓库附带 aidebug 的类型声明，直接用 TRAE / VS Code 打开本仓库目录：
+
+- [types/aidebug.d.ts](types/aidebug.d.ts)：运行时的 `NativeFunction`、`NativePointer`、
+  `Memory`、`Module`、`Interceptor`、`Java`、`TextShadow`、`Root` 和 Companion API。
+- [types/runtime.d.ts](types/runtime.d.ts)：补充 `rpc.exports` 声明。
+- [types/index.d.ts](types/index.d.ts)：电脑端 Node SDK 的 `Session`、`Script` 等类型。
+
+[jsconfig.json](jsconfig.json) 自动包含运行时声明；每个目标进程脚本也有
+`reference` 注释，可以单独打开文件获得补全。
+Node 客户端由 [rpc/jsconfig.json](rpc/jsconfig.json) 配置，映射到附带的 SDK 类型，
+并使用 Node 类型声明，避免把目标进程与电脑端 API 混在一起。
+
+安装编辑器辅助依赖并检查声明：
+
+```bash
+npm install
+npm run check
+```
+
+这些依赖只用于编辑与检查，不会被打入设备模块。Python 按上文把 SDK 安装到
+`.venv` 后，[pyrightconfig.json](pyrightconfig.json) 指向该环境，支持 `aidebug.Session` 等代码提示。
+示例统一使用 `console.log` 输出；RPC 客户端也按 `log` 事件接收。
+
 ## 从源码构建
 
 ```bash
-python3 tools/check.py
+npm run check
 python3 tools/package_modules.py
 python3 tools/build_demo.py
 ```
@@ -104,5 +129,6 @@ Release 另附两个 SDK 安装包和 `SHA256SUMS`。
 
 本版已检查源码语法、模块结构和文档链接，并编译、校验演示 APK。
 Hook 与 Companion 沿用 aidebug 现有实现；RPC 客户端沿用此前实机通过的调用流程。
-v0.2.1 补充命令行用法，APK、模块 ZIP 和 SDK 与 v0.2.0 相同。
+v0.2.2 统一使用 `console.log`，更新 RPC 日志接收并附带代码提示。
+APK 和 SDK 沿用 v0.2.0，两个模块 ZIP 已按本版脚本重新打包。
 重组后的示例尚未重新完成真机验收，教程中的日志是预期格式，不是本版实测记录。

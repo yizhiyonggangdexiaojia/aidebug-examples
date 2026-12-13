@@ -25,9 +25,9 @@ async function main() {
         const script = await session.createScript(source, 'rpc-example');
         script.on('message', message => {
             if (message.type === 'error') console.error('Script error:', message);
-            if (message.type === 'send') {
-                console.log('Message:', message.payload);
-                if (message.payload && message.payload.example === 'rpc-message') received = true;
+            if (message.type === 'log') {
+                console.log('Log:', message.message);
+                if (message.message === `rpc-message ${session.pid}`) received = true;
             }
         });
         await script.load();
