@@ -48,3 +48,25 @@ node rpc/node.js --serial "$SERIAL" --attach
 Python 使用 `with Session(...)` 关闭会话；进入 `with` 后仍需显式 `open()`。
 Node 使用 `try/finally` 和 `await session.close()`。
 两者只清理自己的脚本和会话，不调用全局 `detachAll()`。
+
+## 命令行 spawn
+
+直接加载同一份 RPC 脚本：
+
+```bash
+.venv/bin/aidebug run -d "$SERIAL" -p dev.aidebug.examples.demo \
+  --spawn -l rpc/agent.js
+```
+
+使用 Node SDK 时，将 `.venv/bin/aidebug` 换成 `./node_modules/.bin/aidebug`。
+在 `aidebug>` 提示符中输入：
+
+```javascript
+script.exports.add(7, 5)
+script.exports.echo("hello")
+script.exports.pid()
+script.exports.emit()
+```
+
+前两个调用应返回 `12` 和 `hello`，`pid()` 返回目标 App PID，
+`emit()` 输出 `rpc-message`。输入 `%exit` 清理本会话脚本并退出。

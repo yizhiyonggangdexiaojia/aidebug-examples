@@ -4,8 +4,8 @@
 
 | 例子 | 做什么 | 入口 |
 | --- | --- | --- |
-| [open + Activity Hook](open-activity/README.md) | 在同一个模块中 Hook `libc.so!open` 和 `Activity.onCreate(Bundle)` | 手机导入 `aidebug-open-activity.zip` |
-| [Root Companion](root-companion/README.md) | 创建独立 root 进程，同步执行 JS、调用 Native API、读取文件，最后显式关闭 | 手机导入 `aidebug-root-companion.zip` |
+| [open + Activity Hook](open-activity/README.md) | 在同一个模块中 Hook `libc.so!open` 和 `Activity.onCreate(Bundle)` | CLI `run --spawn` 或手机导入模块 |
+| [Root Companion](root-companion/README.md) | 创建独立 root 进程，同步执行 JS、调用 Native API、读取文件，最后显式关闭 | Node CLI 同步 spawn 模块，或手机导入模块 |
 | [RPC](rpc/README.md) | Python 和 Node 调用同一份 `rpc.exports`，接收消息并清理会话 | 电脑运行 `rpc/python.py` 或 `rpc/node.js` |
 
 本仓库的示例代码采用 MIT 许可证。GitHub Releases 同时提供 Python wheel 和 Node
@@ -19,7 +19,7 @@ RPC 另外需要能运行 ADB 的电脑，以及 Python 3.9+ 或 Node 18+。
 
 1. 从 aidebug 发行方获取管理 APK。在手机安装管理 App，输入有效激活码，
    再点“运行组件 → 安装／更新”，最后启动服务。
-2. 从 [v0.2.0 Release](https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/tag/v0.2.0)
+2. 从 [v0.2.1 Release](https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/tag/v0.2.1)
    下载 `aidebug-demo.apk` 和两个模块 ZIP。安装演示 App；它不申请联网、存储或 root 权限。
 3. 导入需要的模块，选择演示 App `dev.aidebug.examples.demo` 的作用域和
    `spawn` 模式，再手动开启。两个 ZIP 都带 `disable`，导入后默认关闭。
@@ -37,7 +37,7 @@ Root Manager 和 HMA 首次安装默认关闭；这三个例子无需开启它�
 git clone https://github.com/yizhiyonggangdexiaojia/aidebug-examples.git
 cd aidebug-examples
 mkdir -p dist
-RELEASE_URL="https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/download/v0.2.0"
+RELEASE_URL="https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/download/v0.2.1"
 curl -fL "$RELEASE_URL/aidebug-demo.apk" -o dist/aidebug-demo.apk
 adb devices -l
 export SERIAL="替换成 adb devices 输出的设备序列号"
@@ -64,6 +64,33 @@ node rpc/node.js --serial "$SERIAL"
 两个客户端应输出 `add(7, 5) = 12` 和 `RPC round-trip complete`。
 运行 RPC 前关闭演示 App 作用域中的持久模块，避免与模块演示混在同一进程中。
 
+## 命令行 spawn
+
+安装 Python SDK 后，在本仓库根目录直接启动并加载 Hook：
+
+```bash
+.venv/bin/aidebug run -d "$SERIAL" -p dev.aidebug.examples.demo \
+  --spawn -l open-activity/module.js
+```
+
+先在管理 App 中启用内核框架、加载 `xiaojia-hide`，并关闭演示 App 作用域的
+持久模块，避免重复安装同一组 Hook。
+`--spawn` 重启目标，在暂停阶段加载脚本后放行 App；`run` 默认就是 spawn，
+这里显式写出参数。终端输入 `%exit` 结束会话。
+
+同样可以用 CLI 加载 RPC 脚本：
+
+```bash
+.venv/bin/aidebug run -d "$SERIAL" -p dev.aidebug.examples.demo \
+  --spawn -l rpc/agent.js
+```
+
+在 `aidebug>` 输入 `script.exports.add(7, 5)`，应返回 `12`。
+使用 Node SDK 时，将上述 `.venv/bin/aidebug` 换成 `./node_modules/.bin/aidebug`。
+
+Companion 的命令见[命令行同步并以 spawn 启动](root-companion/README.md#命令行同步并以-spawn-启动)：
+先用 Node CLI 安装、绑定和同步模块，再启动 App，由设备服务加载模块并建立 root 连接。
+
 ## 从源码构建
 
 ```bash
@@ -77,4 +104,5 @@ Release 另附两个 SDK 安装包和 `SHA256SUMS`。
 
 本版已检查源码语法、模块结构和文档链接，并编译、校验演示 APK。
 Hook 与 Companion 沿用 aidebug 现有实现；RPC 客户端沿用此前实机通过的调用流程。
-重组后的 v0.2.0 尚未重新完成真机验收，教程中的日志是预期格式，不是本版实测记录。
+v0.2.1 补充命令行用法，APK、模块 ZIP 和 SDK 与 v0.2.0 相同。
+重组后的示例尚未重新完成真机验收，教程中的日志是预期格式，不是本版实测记录。
