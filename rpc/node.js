@@ -10,7 +10,7 @@ async function main() {
     const argv = process.argv.slice(2);
     const index = argv.indexOf('--serial');
     if (index < 0 || !argv[index + 1]) {
-        throw new Error('usage: node clients/node-rpc.js --serial SERIAL [--attach]');
+        throw new Error('usage: node rpc/node.js --serial SERIAL [--attach]');
     }
     const session = new Session({
         serial: argv[index + 1],
@@ -21,13 +21,13 @@ async function main() {
     try {
         const info = await session.open();
         console.log('Session:', info.pid, info.state);
-        const source = fs.readFileSync(path.join(__dirname, '../scripts/06-rpc.js'), 'utf8');
+        const source = fs.readFileSync(path.join(__dirname, 'agent.js'), 'utf8');
         const script = await session.createScript(source, 'rpc-example');
         script.on('message', message => {
             if (message.type === 'error') console.error('Script error:', message);
             if (message.type === 'send') {
                 console.log('Message:', message.payload);
-                if (message.payload.example === 'rpc-message') received = true;
+                if (message.payload && message.payload.example === 'rpc-message') received = true;
             }
         });
         await script.load();

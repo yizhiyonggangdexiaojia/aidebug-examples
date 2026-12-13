@@ -3,12 +3,13 @@
 包名是 `dev.aidebug.examples.demo`，Native 库是 `libaidebug_demo.so`。
 App 没有网络、存储和 root 权限请求，也没有持久化用户数据。
 
-页面每两秒运行 `javaAdd(7, 5)` 和 JNI `nativeAdd(7, 5)`。两者初始结果都是 `12`；
-JNI 最终调用独立导出的 `demo_add`。页面进入后台时停止定时调用。
-两个 Native 入口按 32 字节对齐，为 aidebug 的 16/20 字节入口补丁保留空间，
-避免极短的加法函数与紧邻的 JNI 桥被同一补丁覆盖。
-`javaAdd` 同时更新一个可见的调用计数，避免演示方法被编译成只有 8 字节的极短入口；
-界面中的调用次数来自这个计数。
+页面提供两个操作：“读取 /proc/self/status”通过 JNI 调用真实的
+`libc open/read/close`，显示当前 App 进程的状态；“重建 Activity”调用
+`Activity.recreate()`，再次触发 `onCreate`。初次打开页面也会读取一次文件。
+Native 端按实际读取长度分配文本缓冲区，完成后释放内存并关闭 FD。
+
+这一个 App 同时用于 Hook、Root Companion 和 RPC 三个例子。
+Companion 的输出写入 Android 日志；RPC 的输出在电脑端客户端显示。
 
 可以直接下载 GitHub Releases 的 `aidebug-demo.apk`，也可以从仓库根目录构建：
 

@@ -2,31 +2,20 @@ package dev.aidebug.examples.demo;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
+import java.io.IOException;
 
-/** 每两秒调用真实 Java 与 Native 方法，供示例脚本观察和修改返回值。 */
+/** 用真实 libc open 和 Activity 重建触发两个 Hook。 */
 public class MainActivity extends Activity {
     static { System.loadLibrary("aidebug_demo"); }
 
-    private static volatile int javaCalls;
-    public static int javaAdd(int left, int right) {
-        javaCalls++;
-        return left + right;
-    }
-    public static native int nativeAdd(int left, int right);
+    private static native String nativeReadStatus() throws IOException;
 
-    private final Handler handler = new Handler(Looper.getMainLooper());
     private TextView results;
-    private final Runnable tick = new Runnable() {
-        public void run() {
-            update();
-            handler.postDelayed(this, 2000);
-        }
-    };
+    private int reads;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -39,34 +28,33 @@ public class MainActivity extends Activity {
         title.setTextSize(28);
         layout.addView(title);
         TextView instructions = new TextView(this);
-        instructions.setText("\n每两秒执行一次 7 + 5。\n正常结果都是 12；加载 Hook 示例后会变为 112。\n");
+        instructions.setText("\n读取按钮通过 JNI 调用 libc open/read/close。\n重建按钮再次触发 Activity.onCreate。\n在日志中观察 Hook 和 Root Companion 的输出。\n");
         instructions.setTextSize(16);
         layout.addView(instructions);
+        Button read = new Button(this);
+        read.setText("读取 /proc/self/status");
+        read.setOnClickListener(view -> update());
+        layout.addView(read);
+        Button recreate = new Button(this);
+        recreate.setText("重建 Activity");
+        recreate.setOnClickListener(view -> recreate());
+        layout.addView(recreate);
         results = new TextView(this);
-        results.setTextSize(20);
-        layout.addView(results);
-        Button execute = new Button(this);
-        execute.setText("执行一次");
-        execute.setOnClickListener(view -> update());
-        layout.addView(execute);
+        results.setTextSize(14);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(results);
+        layout.addView(scroll, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         setContentView(layout);
+        update();
     }
 
     private void update() {
-        int java = javaAdd(7, 5);
-        int nativeResult = nativeAdd(7, 5);
-        results.setText("调用次数：" + javaCalls +
-            "\nJava javaAdd(7, 5) = " + java +
-            "\nNative demo_add(7, 5) = " + nativeResult);
-    }
-
-    @Override protected void onResume() {
-        super.onResume();
-        handler.post(tick);
-    }
-
-    @Override protected void onPause() {
-        handler.removeCallbacks(tick);
-        super.onPause();
+        try {
+            String status = nativeReadStatus();
+            results.setText("成功读取次数：" + (++reads) + "\n\n" + status);
+        } catch (IOException error) {
+            results.setText("读取失败：" + error.getMessage());
+        }
     }
 }

@@ -1,6 +1,6 @@
 {
   "name": "aidebug-examples",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Runnable Android ARM64 instrumentation examples for aidebug",
   "license": "MIT",

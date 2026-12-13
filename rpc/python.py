@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""在电脑上运行：python clients/python-rpc.py --serial SERIAL [--attach]。"""
+"""在电脑上运行：python rpc/python.py --serial SERIAL [--attach]。"""
 import argparse
 from pathlib import Path
 import threading
@@ -7,7 +7,7 @@ import threading
 from aidebug import Session
 
 PACKAGE = "dev.aidebug.examples.demo"
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts/06-rpc.js"
+SCRIPT = Path(__file__).resolve().with_name("agent.js")
 
 
 def main():
@@ -22,7 +22,8 @@ def main():
             print("Script error:", message)
         elif message.get("type") == "send":
             print("Message:", message["payload"])
-            if message["payload"].get("example") == "rpc-message":
+            payload = message["payload"]
+            if isinstance(payload, dict) and payload.get("example") == "rpc-message":
                 message_received.set()
 
     with Session(serial=args.serial, package=PACKAGE,
