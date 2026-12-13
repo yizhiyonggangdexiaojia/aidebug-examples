@@ -1,4 +1,4 @@
-/// <reference path="../types/runtime.d.ts" />
+/// <reference path="../../types/runtime.d.ts" />
 'use strict';
 
 (function () {

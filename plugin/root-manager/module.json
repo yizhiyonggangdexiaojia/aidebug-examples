@@ -1,0 +1,11 @@
+{
+  "id": "root-manager",
+  "name": "Root Manager",
+  "version": "1.2.1",
+  "versionCode": 10201,
+  "author": "aidebug",
+  "description": "Activity.onCreate 后由 root companion 私有挂载 /system/bin/su；不修改 App UID/环境，不启用 textShadow",
+  "entry": "module.js",
+  "apps": {},
+  "config": {}
+}

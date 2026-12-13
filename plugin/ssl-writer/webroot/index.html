@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSL Writer · Sessions</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <span class="brand"><span class="dot" id="dot"></span> SSL Writer</span>
+  <span class="target" id="target">正在连接…</span>
+  <div class="actions">
+    <button id="pause">暂停刷新</button>
+    <button id="refresh">刷新</button>
+    <button id="export">导出 HAR</button>
+    <button id="import">导入 HAR</button>
+    <button id="settings">设置</button>
+  </div>
+</header>
+<div class="sessionbar" id="sessions" aria-label="抓包会话"></div>
+<main>
+  <aside id="sidebar">
+    <div class="section-title">工作台 <button id="tree-mode">结构树</button></div>
+    <button class="nav active" id="all">全部请求 <span id="all-count">0</span></button>
+    <button class="nav" id="favorites">收藏 <span id="favorite-count">0</span></button>
+    <div class="section-title">域名</div>
+    <div id="domains"></div>
+    <div class="sidebar-bottom">HTTP/1 · HTTP/2<br>在应用 TLS 明文边界采集</div>
+  </aside>
+  <section class="traffic">
+    <div class="filters">
+      <input id="search" type="search" placeholder="搜索 URL、Header、正文" aria-label="搜索请求">
+      <select id="method" aria-label="请求方法"><option value="">所有方法</option><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option><option>HEAD</option><option>PATCH</option><option>OPTIONS</option></select>
+      <select id="status" aria-label="响应状态"><option value="">所有状态</option><option value="2">2xx</option><option value="3">3xx</option><option value="4">4xx</option><option value="5">5xx</option><option value="pending">等待响应</option><option value="error">错误</option></select>
+    </div>
+    <div class="column-head"><span>#</span><span>方法</span><span>状态</span><span>主机 / 路径</span><span>大小</span><span>耗时</span></div>
+    <div id="list" role="list" aria-label="请求列表"></div>
+    <div class="empty" id="empty">等待请求。请先在模块作用域选择目标应用并启动运行。</div>
+    <footer><span id="count">0 条请求</span><span id="stats">等待采集</span></footer>
+  </section>
+  <section class="inspector" id="inspector" aria-label="请求详情">
+    <div class="detail-top"><button id="back">返回列表</button><span id="detail-title">请求详情</span><button id="favorite" disabled>☆</button><button id="curl" disabled>复制 cURL</button></div>
+    <div class="tabs" id="tabs">
+      <button data-tab="overview" class="active">概览</button><button data-tab="request">请求</button><button data-tab="response">响应</button><button data-tab="timing">时间</button>
+    </div>
+    <div class="detail" id="detail"><div class="empty-detail">选择一条请求，查看请求与响应。</div></div>
+  </section>
+</main>
+<div id="notice" role="status" hidden></div>
+<dialog id="settings-dialog">
+  <form method="dialog">
+    <h3>采集设置</h3>
+    <label>保留请求数<input id="max-flows" type="number" min="16" max="2000" required></label>
+    <label>单侧正文上限（字节）<input id="max-body" type="number" min="1024" max="131072" required></label>
+    <label>每次抓包磁盘上限（MiB）<input id="max-disk" type="number" min="1" max="64" required></label>
+    <label>只抓这些域名<input id="include-hosts" placeholder="空 = 全部；支持 *.example.com"></label>
+    <label>排除域名<input id="exclude-hosts" placeholder="逗号分隔"></label>
+    <label class="check"><input id="save-device" type="checkbox">保存手机历史记录</label>
+    <p>配置在模块下次加载时生效。HTTP/3、WebSocket 帧和隐藏 SSL 符号的网络库暂不支持。正文超过上限时明确标记截断。</p>
+    <div class="dialog-actions"><button value="cancel">关闭</button><button type="button" id="save-settings">保存配置</button></div>
+  </form>
+</dialog>
+<input type="file" id="file" accept=".har,.json" hidden>
+</body>
+</html>

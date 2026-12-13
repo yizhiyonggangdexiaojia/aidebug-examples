@@ -1,15 +1,15 @@
 {
   "name": "aidebug-examples",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "private": true,
-  "description": "Runnable Android ARM64 instrumentation examples for aidebug",
+  "description": "Android ARM64 instrumentation examples and plugins for aidebug",
   "license": "MIT",
   "engines": {
     "node": ">=18"
   },
   "scripts": {
     "check": "python3 tools/check.py && npm run check:types",
-    "check:types": "tsc --project jsconfig.json && tsc --project rpc/jsconfig.json"
+    "check:types": "tsc --project jsconfig.json && tsc --project example/rpc/jsconfig.json && tsc --project plugin/jsconfig.json"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

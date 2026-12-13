@@ -9,7 +9,7 @@
     "noEmit": true,
     "types": ["node"],
     "paths": {
-      "aidebug": ["../types/index.d.ts"]
+      "aidebug": ["../../types/index.d.ts"]
     }
   },
   "files": ["node.js"]

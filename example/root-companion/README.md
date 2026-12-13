@@ -10,7 +10,7 @@
 
 ## 运行
 
-按[根目录说明](../README.md)准备环境，关闭上一个 Hook 模块，然后导入
+按[根目录说明](../../README.md)准备环境，关闭上一个 Hook 模块，然后导入
 `aidebug-root-companion.zip`，选择演示 App `dev.aidebug.examples.demo`
 作用域和 `spawn` 模式，手动开启。完全停止演示 App 后重新打开，模块会在启动时
 同步完成上面的工作，再放行 App。
@@ -27,11 +27,11 @@ CLI 脚本加载不会建立相同的 Companion 环境。
 
 ## 命令行同步并以 spawn 启动
 
-安装[根目录说明](../README.md)中的 Node SDK，关闭上一个 Hook 模块，
+安装[根目录说明](../../README.md)中的 Node SDK，关闭上一个 Hook 模块，
 保留设备上的 aidebug 服务运行。从本仓库根目录执行：
 
 ```bash
-./node_modules/.bin/aidebug module install root-companion
+./node_modules/.bin/aidebug module install example/root-companion
 ./node_modules/.bin/aidebug module bind dev.aidebug.examples.demo \
   aidebug-root-companion --mode spawn
 ./node_modules/.bin/aidebug module enable aidebug-root-companion
@@ -46,7 +46,7 @@ adb -s "$SERIAL" shell am start -n dev.aidebug.examples.demo/.MainActivity
 `connectCompanion()` 创建 root 进程，等同步工作和显式关闭完成后再放行 App。
 
 这里使用 `./node_modules/.bin/aidebug`，因为 Python CLI 目前不提供
-`module` 子命令。普通 `run --spawn -l root-companion/module.js` 和
+`module` 子命令。普通 `run --spawn -l example/root-companion/module.js` 和
 宿主 `module run` 均不负责建立此模块的 Companion 上下文。
 
 ## 核对结果

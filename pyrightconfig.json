@@ -1,5 +1,5 @@
 {
-  "include": ["rpc/python.py"],
+  "include": ["example/rpc/python.py"],
   "venvPath": ".",
   "venv": ".venv",
   "pythonVersion": "3.9"

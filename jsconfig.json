@@ -10,9 +10,11 @@
   "include": [
     "types/aidebug.d.ts",
     "types/runtime.d.ts",
-    "open-activity/*.js",
-    "root-companion/*.js",
-    "rpc/agent.js"
+    "example/open-activity/*.js",
+    "example/root-companion/*.js",
+    "example/rpc/agent.js",
+    "plugin/*/module.js",
+    "plugin/*/root.js"
   ],
-  "exclude": ["node_modules", "dist", "rpc/node.js"]
+  "exclude": ["node_modules", "dist", "example/rpc/node.js", "plugin/*/webroot"]
 }

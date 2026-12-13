@@ -1,0 +1,6 @@
+# system_server 的匿名 Agent、Java 跳板和回调页需要可执行映射。
+allow system_server system_server process execmem
+# mprotect 会重新校验 services.odex 文件的执行权限，即使原映射已是 RX。
+allow system_server apex_art_data_file file execute
+# Android 12 的 JIT 缓存使用此标签；代码页 mprotect 同样会重新校验执行权限。
+allow system_server system_server_startup_tmpfs file execute

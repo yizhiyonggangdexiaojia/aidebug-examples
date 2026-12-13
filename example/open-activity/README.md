@@ -7,7 +7,7 @@
 
 ## 运行
 
-1. 按[根目录说明](../README.md)安装管理 App、运行组件和演示 App，启动服务。
+1. 按[根目录说明](../../README.md)安装管理 App、运行组件和演示 App，启动服务。
 2. 在管理 App 中启用内核框架，再点击加载内置 `xiaojia-hide`。
 3. 导入 Release 的 `aidebug-open-activity.zip`，选择
    `dev.aidebug.examples.demo` 作用域和 `spawn` 模式，手动开启模块。
@@ -30,19 +30,19 @@ adb -s "$SERIAL" shell am start -n dev.aidebug.examples.demo/.MainActivity
 
 ## 命令行 spawn
 
-安装[根目录说明](../README.md)中的 Python SDK，启用内核框架并加载 `xiaojia-hide`。
+安装[根目录说明](../../README.md)中的 Python SDK，启用内核框架并加载 `xiaojia-hide`。
 关闭演示 App 作用域的持久模块后，从本仓库根目录执行：
 
 ```bash
 .venv/bin/aidebug run -d "$SERIAL" -p dev.aidebug.examples.demo \
-  --spawn -l open-activity/module.js
+  --spawn -l example/open-activity/module.js
 ```
 
 Node SDK 的对应命令：
 
 ```bash
 ./node_modules/.bin/aidebug run -d "$SERIAL" -p dev.aidebug.examples.demo \
-  --spawn -l open-activity/module.js
+  --spawn -l example/open-activity/module.js
 ```
 
 任选一个即可。`--spawn` 重启 App，在暂停阶段安装 Hook，然后恢复运行。

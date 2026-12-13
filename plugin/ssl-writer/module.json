@@ -1,0 +1,21 @@
+{
+  "id": "ssl-writer",
+  "name": "SSL Writer Sessions",
+  "version": "2.0.1",
+  "versionCode": 20001,
+  "author": "aidebug",
+  "description": "TLS 双向 HTTP/1 与 HTTP/2 会话采集，支持请求响应详情、手机历史记录与 HAR 导出",
+  "entry": "module.js",
+  "webui": "webroot/index.html",
+  "apps": {},
+  "config": {
+    "maxFlows": 500,
+    "maxBody": 65536,
+    "maxDiskBytes": 16777216,
+    "maxHistorySessions": 10,
+    "saveOnDevice": true,
+    "includeHosts": [],
+    "excludeHosts": [],
+    "verbose": false
+  }
+}

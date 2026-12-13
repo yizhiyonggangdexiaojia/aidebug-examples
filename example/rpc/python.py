@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""在电脑上运行：python rpc/python.py --serial SERIAL [--attach]。"""
+"""在电脑上运行：python example/rpc/python.py --serial SERIAL [--attach]。"""
 import argparse
 from pathlib import Path
 import threading

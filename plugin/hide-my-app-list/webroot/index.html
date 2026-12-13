@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Hide My App List</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H15v-6H9v6H3Z"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24"><path d="M3 3h4v4H3Zm7 0h4v4h-4Zm7 0h4v4h-4ZM3 10h4v4H3Zm7 0h4v4h-4Zm7 0h4v4h-4ZM3 17h4v4H3Zm7 0h4v4h-4Zm7 0h4v4h-4Z"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24"><path d="M5 3h14v18H5Zm4 5h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="m9 3-1 3-3 1-2 3 2 2-1 3 2 3 3-1 3 1 2 3h4l1-3 3-1 2-3-2-2 1-3-2-3-3 1-3-1-2-3Z" transform="translate(0 -1) scale(.9)"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 5-7 7 7 7M5 12h15"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20ZM12 9v5M12 17v.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6Z"/><path d="m7 12 3 3 7-7"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10 5.3A12 12 0 0 1 22 12a17 17 0 0 1-4 4M6 6a18 18 0 0 0-4 6c4 6 10 9 16 5M9 9a4 4 0 0 0 6 6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 8a9 9 0 1 0 0 8M20 3v5h-5"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></symbol>
+  <symbol id="i-android" viewBox="0 0 24 24"><path d="m7 5-2-3m12 3 2-3M3 12a9 9 0 0 1 18 0v7H3Z"/><path d="M7 10v1M17 10v1"/></symbol>
+</svg>
+
+<div class="app-shell">
+  <header id="topbar" class="topbar">
+    <button id="back" class="icon-button" aria-label="返回" hidden><svg class="icon"><use href="#i-back"/></svg></button>
+    <span id="page-title">Hide My App List</span>
+    <button id="top-action" class="text-button" hidden></button>
+  </header>
+  <main id="main">
+    <section id="page-home" class="page">
+      <h1 class="large-title">Hide My App List</h1>
+      <button id="status-card" class="status-card inactive" aria-label="查看模块运行状态">
+        <svg id="status-icon" class="icon"><use href="#i-warning"/></svg>
+        <span class="status-content">
+          <strong id="state">正在读取状态</strong>
+          <span id="service-state">正在连接设备</span>
+          <small id="filter-count">—</small>
+        </span>
+      </button>
+      <div class="outlined-card manage-card">
+        <h2 class="card-title">管理</h2>
+        <button class="list-row" data-route="apps">
+          <svg class="icon"><use href="#i-apps"/></svg>
+          <span class="row-text">应用管理</span>
+          <span id="home-count" class="trailing">0</span>
+        </button>
+        <div class="divider"></div>
+        <button id="home-exempt" class="list-row">
+          <svg class="icon"><use href="#i-shield"/></svg>
+          <span class="row-text">例外应用</span>
+          <span id="exempt-count" class="trailing">0</span>
+        </button>
+      </div>
+      <div class="outlined-card about-card">
+        <h2 class="card-title">Hide My App List</h2>
+        <div class="list-row">
+          <svg class="icon"><use href="#i-info"/></svg>
+          <span class="row-text">模块版本<small id="version">1.5.0 · aidebug</small></span>
+        </div>
+        <div class="divider"></div>
+        <button class="list-row" data-route="settings">
+          <svg class="icon"><use href="#i-settings"/></svg>
+          <span class="row-text">模块设置</span>
+          <svg class="icon chevron"><use href="#i-next"/></svg>
+        </button>
+      </div>
+      <p class="supporting-text">按应用配置隐藏规则。同一应用的主进程与子进程共用设置。</p>
+      <p id="load-error" class="inline-error" role="alert" hidden></p>
+    </section>
+
+    <section id="page-apps" class="page" hidden>
+      <label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input id="rule-search" type="search" placeholder="搜索应用名称或包名" aria-label="搜索已配置应用"></label>
+      <p id="apps-summary" class="section-caption"></p>
+      <div id="rule-list" class="application-list"></div>
+      <button id="add-rule" class="fab" aria-label="添加应用"><svg class="icon"><use href="#i-plus"/></svg></button>
+    </section>
+
+    <section id="page-rule" class="page preference-page" hidden>
+      <div id="rule-app" class="app-heading"></div>
+      <h2 class="section-title">应用设置</h2>
+      <button id="choose-caller" class="list-row">
+        <svg class="icon"><use href="#i-apps"/></svg><span class="row-text">调用应用<small id="caller-summary"></small></span><svg class="icon chevron"><use href="#i-next"/></svg>
+      </button>
+      <div class="divider"></div>
+      <label class="list-row switch-row">
+        <svg class="icon"><use href="#i-eye-off"/></svg>
+        <span class="row-text">隐藏全部普通应用<small>保留自身、例外应用和系统框架包</small></span>
+        <input id="rule-all" type="checkbox" role="switch" class="switch">
+      </label>
+      <div class="divider"></div>
+      <label class="list-row switch-row">
+        <svg class="icon"><use href="#i-shield"/></svg>
+        <span class="row-text">激进意图过滤<small>从 Intent 解析结果中移除隐藏应用，可能影响应用间跳转与分享</small></span>
+        <input id="rule-aggressive" type="checkbox" role="switch" class="switch">
+      </label>
+      <div class="divider"></div>
+      <button id="choose-hidden" class="list-row">
+        <svg class="icon"><use href="#i-log"/></svg>
+        <span class="row-text">隐藏应用名单<small id="hidden-summary"></small></span><svg class="icon chevron"><use href="#i-next"/></svg>
+      </button>
+      <p id="hidden-preview" class="supporting-text package-preview"></p>
+      <p class="supporting-text">显式选择的隐藏包名优先于例外设置。调用应用选“所有普通应用”时，规则匹配全部普通应用。</p>
+      <button id="delete-rule" class="list-row danger" hidden><svg class="icon"><use href="#i-trash"/></svg><span class="row-text">删除此应用的规则</span></button>
+      <p id="rule-error" class="inline-error" role="alert" hidden></p>
+    </section>
+
+    <section id="page-picker" class="page" hidden>
+      <label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input id="app-search" type="search" placeholder="搜索应用名称或包名" aria-label="搜索设备应用"></label>
+      <div class="selection-toolbar"><span id="selection-count"></span><label class="compact-check"><input id="show-system" type="checkbox">显示系统应用</label></div>
+      <div id="picker-list" class="application-list"></div>
+      <button id="manual-package" class="list-row manual-row"><svg class="icon"><use href="#i-plus"/></svg><span class="row-text">手动输入包名<small>可添加未安装的应用</small></span></button>
+      <p id="picker-error" class="inline-error" role="alert" hidden></p>
+    </section>
+
+    <section id="page-logs" class="page" hidden>
+      <div class="section-toolbar"><span id="log-state" class="muted">模块运行记录</span><button id="refresh" class="icon-button" aria-label="刷新日志"><svg class="icon"><use href="#i-refresh"/></svg></button></div>
+      <pre id="logs" class="log-output">正在读取…</pre>
+    </section>
+
+    <section id="page-settings" class="page preference-page" hidden>
+      <h2 class="section-title">规则设置</h2>
+      <button id="settings-exempt" class="list-row">
+        <svg class="icon"><use href="#i-shield"/></svg><span class="row-text">例外应用<small id="settings-exempt-summary"></small></span><svg class="icon chevron"><use href="#i-next"/></svg>
+      </button>
+      <label class="list-row switch-row">
+        <svg class="icon"><use href="#i-log"/></svg><span class="row-text">记录规则命中日志<small>用于查看应用列表过滤情况</small></span><input id="verbose" type="checkbox" role="switch" class="switch">
+      </label>
+      <div class="divider"></div>
+      <h2 class="section-title">高级</h2>
+      <button class="list-row" data-route="advanced">
+        <svg class="icon"><use href="#i-code"/></svg><span class="row-text">JSON 配置<small id="json-summary">查看和编辑完整规则</small></span><svg class="icon chevron"><use href="#i-next"/></svg>
+      </button>
+      <button class="list-row" data-route="logs"><svg class="icon"><use href="#i-info"/></svg><span class="row-text">运行状态与日志</span><svg class="icon chevron"><use href="#i-next"/></svg></button>
+      <p class="supporting-text">例外名单仅对“隐藏全部”生效。显式指定的隐藏包名仍会隐藏。</p>
+      <p id="settings-error" class="inline-error" role="alert" hidden></p>
+    </section>
+
+    <section id="page-advanced" class="page" hidden>
+      <p class="supporting-text">编辑完整配置后，点击“应用并保存”。保留原有规则格式和自定义字段。</p>
+      <label class="field-label" for="json">JSON 配置</label>
+      <textarea id="json" class="json-editor" spellcheck="false"></textarea>
+      <p id="json-error" class="inline-error" role="alert" hidden></p>
+      <button id="apply" class="filled-button">应用并保存</button>
+    </section>
+  </main>
+  <nav id="bottom-nav" class="bottom-nav" aria-label="主导航">
+    <button class="nav-item active" data-route="home" aria-current="page"><span class="nav-icon"><svg class="icon"><use href="#i-home"/></svg></span><span>首页</span></button>
+    <button class="nav-item" data-route="logs"><span class="nav-icon"><svg class="icon"><use href="#i-log"/></svg></span><span>日志</span></button>
+    <button class="nav-item" data-route="settings"><span class="nav-icon"><svg class="icon"><use href="#i-settings"/></svg></span><span>设置</span></button>
+  </nav>
+</div>
+<div id="snackbar" class="snackbar" role="status" hidden></div>
+<dialog id="package-dialog" class="material-dialog">
+  <form id="package-form">
+    <h2 id="package-dialog-title">手动输入包名</h2>
+    <p id="package-dialog-help">一行一个包名，或用逗号分隔。</p>
+    <textarea id="package-input" spellcheck="false" aria-label="应用包名"></textarea>
+    <p id="package-error" class="inline-error" role="alert" hidden></p>
+    <div class="dialog-actions"><button type="button" class="text-button" id="package-cancel">取消</button><button type="submit" class="text-button">确定</button></div>
+  </form>
+</dialog>
+<dialog id="confirm-dialog" class="material-dialog">
+  <h2 id="confirm-title"></h2><p id="confirm-text"></p>
+  <div class="dialog-actions"><button id="confirm-cancel" class="text-button">取消</button><button id="confirm-ok" class="text-button">确定</button></div>
+</dialog>
+</body>
+</html>

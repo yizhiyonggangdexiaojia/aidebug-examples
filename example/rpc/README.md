@@ -2,7 +2,7 @@
 
 [agent.js](agent.js) 在 Android 目标进程中定义 `rpc.exports`；
 [python.py](python.py) 和 [node.js](node.js) 在电脑上调用同一份脚本。
-安装 SDK 和演示 App 的命令见[根目录说明](../README.md)。
+安装 SDK 和演示 App 的命令见[根目录说明](../../README.md)。
 
 ## 运行
 
@@ -10,8 +10,8 @@
 任选一个客户端：
 
 ```bash
-.venv/bin/python rpc/python.py --serial "$SERIAL"
-node rpc/node.js --serial "$SERIAL"
+.venv/bin/python example/rpc/python.py --serial "$SERIAL"
+node example/rpc/node.js --serial "$SERIAL"
 ```
 
 两个客户端都执行完整流程：
@@ -43,8 +43,8 @@ RPC round-trip complete
 
 ```bash
 adb -s "$SERIAL" shell am start -n dev.aidebug.examples.demo/.MainActivity
-.venv/bin/python rpc/python.py --serial "$SERIAL" --attach
-node rpc/node.js --serial "$SERIAL" --attach
+.venv/bin/python example/rpc/python.py --serial "$SERIAL" --attach
+node example/rpc/node.js --serial "$SERIAL" --attach
 ```
 
 Python 使用 `with Session(...)` 关闭会话；进入 `with` 后仍需显式 `open()`。
@@ -57,7 +57,7 @@ Node 使用 `try/finally` 和 `await session.close()`。
 
 ```bash
 .venv/bin/aidebug run -d "$SERIAL" -p dev.aidebug.examples.demo \
-  --spawn -l rpc/agent.js
+  --spawn -l example/rpc/agent.js
 ```
 
 使用 Node SDK 时，将 `.venv/bin/aidebug` 换成 `./node_modules/.bin/aidebug`。

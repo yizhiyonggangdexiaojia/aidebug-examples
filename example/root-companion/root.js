@@ -1,4 +1,4 @@
-/// <reference path="../types/runtime.d.ts" />
+/// <reference path="../../types/runtime.d.ts" />
 'use strict';
 
 // 此函数在独立的 root 进程中执行。
