@@ -5,15 +5,15 @@ HMA 和 SSL Writer 的完整插件源码。两组目录都可以独立学习和�
 
 | 例子 | 做什么 | 入口 |
 | --- | --- | --- |
-| [open + Activity Hook](example/open-activity/README.md) | 在同一个模块中 Hook `libc.so!open` 和 `Activity.onCreate(Bundle)` | CLI `run --spawn` 或手机导入模块 |
-| [Root Companion](example/root-companion/README.md) | 在独立 root 进程中执行 `ls /data/local/tmp`，打印结果并关闭连接 | Node CLI 同步 spawn 模块，或手机导入模块 |
+| [open + Activity Hook](example/open-activity/README.md) | 在同一个模块中 Hook `libc.so!open` 和 `Activity.onCreate(Bundle)` | 手机导入模块 |
+| [Root Companion](example/root-companion/README.md) | 在独立 root 进程中执行 `ls /data/local/tmp`，打印结果并关闭连接 | 手机导入模块 |
 | [RPC](example/rpc/README.md) | Python 和 Node 调用同一份 `rpc.exports`，接收消息并清理会话 | 电脑运行 `example/rpc/python.py` 或 `example/rpc/node.js` |
 | [Root Manager](plugin/root-manager/README.md) | 在所选 App 的私有挂载视图中提供 `/system/bin/su` | 手机模块 |
 | [Hide My App List（HMA）](plugin/hide-my-app-list/README.md) | 按调用方规则过滤应用列表与包可见性 | `system_server` attach 模块 + WebUI |
 | [SSL Writer](plugin/ssl-writer/README.md) | 从 TLS 明文边界记录 HTTP/1、HTTP/2 请求响应，查看历史并导出 HAR | App 模块 + WebUI |
 
 本仓库的示例与插件源码采用 MIT 许可证。GitHub Releases 同时提供 Python wheel 和 Node
-SDK 安装包，包内包含配套运行组件，沿用 aidebug 的收费授权规则，不适用示例的 MIT
+SDK 安装包，沿用 aidebug 的收费授权规则，不适用示例的 MIT
 许可证。管理 APK 由 aidebug 发行方提供；这里不包含 Native 核心源码、激活码或资源解密密钥。
 
 ## 准备环境
@@ -50,52 +50,38 @@ export SERIAL="替换成 adb devices 输出的设备序列号"
 adb -s "$SERIAL" install -r dist/aidebug-demo.apk
 ```
 
+RPC 示例需要演示进程已经运行并开放调试端点。电脑端 SDK 只连接已有端点。
+
 Python RPC：
 
 ```bash
-curl -fL "$RELEASE_URL/aidebug-0.9.0-py3-none-any.whl" -o dist/aidebug-0.9.0-py3-none-any.whl
+curl -fL "$RELEASE_URL/aidebug-0.10.0-py3-none-any.whl" -o dist/aidebug-0.10.0-py3-none-any.whl
 python3 -m venv .venv
-.venv/bin/python -m pip install dist/aidebug-0.9.0-py3-none-any.whl
+.venv/bin/python -m pip install dist/aidebug-0.10.0-py3-none-any.whl
 .venv/bin/python example/rpc/python.py --serial "$SERIAL"
 ```
 
 Node RPC：
 
 ```bash
-curl -fL "$RELEASE_URL/aidebug-0.9.0.tgz" -o dist/aidebug-0.9.0.tgz
-npm install --no-save ./dist/aidebug-0.9.0.tgz
+curl -fL "$RELEASE_URL/aidebug-0.10.0.tgz" -o dist/aidebug-0.10.0.tgz
+npm install --no-save ./dist/aidebug-0.10.0.tgz
 node example/rpc/node.js --serial "$SERIAL"
 ```
 
 两个客户端应输出 `add(7, 5) = 12` 和 `RPC round-trip complete`。
-运行 RPC 前关闭演示 App 作用域中的持久模块，避免与模块演示混在同一进程中。
 
-## 命令行 spawn
+## 命令行连接
 
-安装 Python SDK 后，在本仓库根目录直接启动并加载 Hook：
-
-```bash
-.venv/bin/aidebug run -d "$SERIAL" -p dev.aidebug.examples.demo \
-  --spawn -l example/open-activity/module.js
-```
-
-先在管理 App 中启用内核框架、加载 `xiaojia-hide`，并关闭演示 App 作用域的
-持久模块，避免重复安装同一组 Hook。
-`--spawn` 重启目标，在暂停阶段加载脚本后放行 App；`run` 默认就是 spawn，
-这里显式写出参数。终端输入 `%exit` 结束会话。
-
-同样可以用 CLI 加载 RPC 脚本：
+在调试端点就绪后，使用 CLI 加载 RPC 脚本：
 
 ```bash
 .venv/bin/aidebug run -d "$SERIAL" -p dev.aidebug.examples.demo \
-  --spawn -l example/rpc/agent.js
+  --reuse -l example/rpc/agent.js
 ```
 
 在 `aidebug>` 输入 `script.exports.add(7, 5)`，应返回 `12`。
 使用 Node SDK 时，将上述 `.venv/bin/aidebug` 换成 `./node_modules/.bin/aidebug`。
-
-Companion 的命令见[命令行同步并以 spawn 启动](example/root-companion/README.md#命令行同步并以-spawn-启动)：
-先用 Node CLI 安装、绑定和同步模块，再启动 App，由设备服务加载模块并建立 root 连接。
 
 ## 编辑器代码提示
 
@@ -136,10 +122,3 @@ HMA 构建需要 JDK、Android SDK platform 34+ 和 build-tools 35+，
 脚本会把 [Java 过滤器](plugin/hide-my-app-list/java/QueryFilter.java) 编译为 DEX 并内嵌到模块。
 演示 App 另需 NDK，要求见 [构建说明](demo-app/README.md)。
 Release 同时附两个 SDK 安装包和 `SHA256SUMS`。
-
-v0.3.0 将三个示例移入 `example/`，在 `plugin/` 增加三个完整插件，
-保留 Companion 的 `ls /data/local/tmp`、代码提示与全部 spawn 命令。
-本版检查了源码语法、类型声明、文档链接、五个模块 ZIP 和 HMA 的真实 DEX 构建；
-演示 APK 与 SDK 安装包沿用之前发布并校验的产物。
-本版尚未重新完成真机验收，教程中的日志是预期格式。
-v0.3.1 修正 GitHub Actions 的 Android SDK 安装配置，分发产物与 v0.3.0 一致。

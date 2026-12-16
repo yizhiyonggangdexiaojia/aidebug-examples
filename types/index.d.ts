@@ -1,4 +1,4 @@
-export type SessionMode = 'spawn' | 'attach' | 'reuse';
+export type SessionMode = 'reuse';
 export interface SessionOptions {
     serial?: string;
     process?: string;
@@ -11,7 +11,7 @@ export interface SessionOptions {
 }
 export interface SessionInfo {
     pid: number;
-    state: 'paused' | 'running';
+    state: 'running';
     mode: SessionMode;
     apiVersion: string;
     runtime: {
@@ -43,10 +43,9 @@ export class Script {
 }
 export class Session {
     constructor(options?: SessionOptions);
-    readonly state: 'closed' | 'opening' | 'paused' | 'running';
+    readonly state: 'closed' | 'opening' | 'running';
     readonly pid: number | null;
     open(options?: SessionOptions): Promise<SessionInfo>;
-    resume(): Promise<SessionInfo>;
     info(): Promise<SessionInfo>;
     createScript(code: string, name?: string): Promise<Script>;
     loadScript(id: number): Promise<ScriptInfo>;
@@ -70,7 +69,7 @@ export interface ProcessTarget {
     index: number;
     process: string;
     pid: number | null;
-    status: 'waiting' | 'connecting' | 'paused' | 'running' | 'exited' | 'failed' | 'closed';
+    status: 'waiting' | 'connecting' | 'running' | 'exited' | 'failed' | 'closed';
     mode?: SessionMode;
     active: boolean;
     error?: string;
@@ -84,10 +83,9 @@ export class SessionGroup {
     readonly active: string | null;
     readonly state: 'closed' | 'opening' | 'running';
     readonly messageError: Error | null;
-    open(options?: { source?: string; name?: string; deferResume?: boolean }): Promise<ProcessTarget[]>;
+    open(options?: { source?: string; name?: string }): Promise<ProcessTarget[]>;
     listProcesses(): ProcessTarget[];
     select(processOrPidOrIndex: string | number): Session;
-    resume(): Promise<ProcessTarget[]>;
     eval<T = any>(code: string, options?: { timeout?: number }): Promise<T>;
     loadScript(code: string, name?: string): Promise<Record<string, Script>>;
     scripts(name: string): Record<string, Script>;
@@ -100,7 +98,6 @@ export class SessionGroup {
     off(event: string, callback: (...args: any[]) => void): this;
 }
 export const version: string;
-export const manager: Record<string, any>;
 export const TOOLS: any[];
 export class AgentClient {
     constructor(options: { port: number; secret: string; connectTimeout?: number });

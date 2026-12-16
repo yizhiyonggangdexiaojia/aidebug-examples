@@ -28,27 +28,6 @@ adb -s "$SERIAL" shell am force-stop dev.aidebug.examples.demo
 adb -s "$SERIAL" shell am start -n dev.aidebug.examples.demo/.MainActivity
 ```
 
-## 命令行 spawn
-
-安装[根目录说明](../../README.md)中的 Python SDK，启用内核框架并加载 `xiaojia-hide`。
-关闭演示 App 作用域的持久模块后，从本仓库根目录执行：
-
-```bash
-.venv/bin/aidebug run -d "$SERIAL" -p dev.aidebug.examples.demo \
-  --spawn -l example/open-activity/module.js
-```
-
-Node SDK 的对应命令：
-
-```bash
-./node_modules/.bin/aidebug run -d "$SERIAL" -p dev.aidebug.examples.demo \
-  --spawn -l example/open-activity/module.js
-```
-
-任选一个即可。`--spawn` 重启 App，在暂停阶段安装 Hook，然后恢复运行。
-终端会输出脚本消息并进入 `aidebug>`；在 App 上点击两个按钮观察日志，
-输入 `%exit` 卸载本会话脚本并退出。此方式无需导入模块 ZIP。
-
 ## 核对结果
 
 预期日志格式：

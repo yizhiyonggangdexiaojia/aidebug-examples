@@ -6,7 +6,7 @@
 
 ## 运行
 
-先在管理 App 中关闭演示 App 作用域的持久模块，保留 aidebug 服务运行。
+先确认演示进程正在运行，且调试端点已就绪。
 任选一个客户端：
 
 ```bash
@@ -16,8 +16,8 @@ node example/rpc/node.js --serial "$SERIAL"
 
 两个客户端都执行完整流程：
 
-1. 创建 Session 并 `open()`，默认使用 spawn。
-2. 创建脚本、订阅 `message`、加载脚本，随后恢复暂停的 App。
+1. 创建 Session 并 `open()`，连接已有调试端点。
+2. 创建脚本、订阅 `message`、加载脚本。
 3. 调用 `add(7, 5)`、`echo("hello")`、`pid()` 并核对返回值。
 4. 调用 `emit()`，等待收到 `console.log` 输出的 `rpc-message` 日志。
 5. 卸载、移除脚本，关闭自己的 Session。
@@ -39,25 +39,17 @@ RPC round-trip complete
 脚本统一使用 `console.log`，SDK 的 `message` 回调中收到的是
 `type: "log"`、文本位于 `message` 字段的事件。
 
-已有运行中的演示 App 可以 attach：
-
-```bash
-adb -s "$SERIAL" shell am start -n dev.aidebug.examples.demo/.MainActivity
-.venv/bin/python example/rpc/python.py --serial "$SERIAL" --attach
-node example/rpc/node.js --serial "$SERIAL" --attach
-```
-
 Python 使用 `with Session(...)` 关闭会话；进入 `with` 后仍需显式 `open()`。
 Node 使用 `try/finally` 和 `await session.close()`。
 两者只清理自己的脚本和会话，不调用全局 `detachAll()`。
 
-## 命令行 spawn
+## 命令行连接
 
-直接加载同一份 RPC 脚本：
+使用已有调试连接加载脚本：
 
 ```bash
 .venv/bin/aidebug run -d "$SERIAL" -p dev.aidebug.examples.demo \
-  --spawn -l example/rpc/agent.js
+  --reuse -l example/rpc/agent.js
 ```
 
 使用 Node SDK 时，将 `.venv/bin/aidebug` 换成 `./node_modules/.bin/aidebug`。

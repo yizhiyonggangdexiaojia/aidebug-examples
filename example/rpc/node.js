@@ -10,12 +10,12 @@ async function main() {
     const argv = process.argv.slice(2);
     const index = argv.indexOf('--serial');
     if (index < 0 || !argv[index + 1]) {
-        throw new Error('usage: node example/rpc/node.js --serial SERIAL [--attach]');
+        throw new Error('usage: node example/rpc/node.js --serial SERIAL');
     }
     const session = new Session({
         serial: argv[index + 1],
         process: 'dev.aidebug.examples.demo',
-        mode: argv.includes('--attach') ? 'attach' : 'spawn'
+        mode: 'reuse'
     });
     let received = false;
     try {
@@ -31,7 +31,6 @@ async function main() {
             }
         });
         await script.load();
-        if (session.state === 'paused') await session.resume();
         const value = await script.exports.add(7, 5);
         assert.equal(value, 12);
         assert.equal(await script.exports.echo('hello'), 'hello');
