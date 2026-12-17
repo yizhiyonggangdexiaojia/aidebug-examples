@@ -233,6 +233,8 @@ interface ModuleExport {
 
 interface ProcessApi {
     id: number;
+    /** 初始化时的完整进程名（保留 :子进程 后缀）；无法读取时为 null。 */
+    name: string | null;
     arch: string;
     pointerSize: number;
     pageSize: number;
@@ -263,6 +265,8 @@ interface ThreadInfo {
 }
 
 interface ThreadApi {
+    /** 同步休眠当前线程，接受 0 到 2147483647 的整数毫秒，计入执行超时。 */
+    sleep(milliseconds: number): void;
     backtrace(context?: CpuContext, backtracer?: number): NativePointer[];
     enumerateThreadsSync(): ThreadInfo[];
 }
@@ -286,12 +290,14 @@ declare const Backtracer: {
 };
 
 interface JavaMethodInfo {
+    declaringClass: string;
     name: string;
     signature: string;
     static: boolean;
 }
 
 interface JavaFieldInfo {
+    declaringClass: string;
     name: string;
     signature: string;
     static: boolean;

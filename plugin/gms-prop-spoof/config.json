@@ -1,0 +1,3 @@
+{
+  "pifProp": "# Pixel 6a / CANARY profile\n# Source: working PIF config (/data/adb/pif.prop, 2026-12-16 08:27)\nFINGERPRINT=google/bluejay_beta/bluejay:CANARY/ZP11.261120.006/17159518:user/release-keys\nMANUFACTURER=Google\nMODEL=Pixel 6a\nBRAND=google\nDEVICE=bluejay\nPRODUCT=bluejay_beta\nSECURITY_PATCH=2026-12-05\nDEVICE_INITIAL_SDK_INT=32\n\nspoofBuild=true\nspoofProps=true\nspoofProvider=false\nspoofSignature=false\nspoofVendingBuild=true\nspoofVendingSdk=true\nDEBUG=false\n"
+}

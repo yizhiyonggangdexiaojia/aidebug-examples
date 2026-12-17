@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "aidebug": "file:sdk/aidebug-0.10.0.tgz",
     "typescript": "^5.9.3"
   }
 }

@@ -1,5 +1,9 @@
 # Hide My App List（HMA）
 
+当前版本为 **1.7.2**，JS、Java 过滤器、模块清单、SELinux 规则与 WebUI
+同步自 aidebug 的 `src/plugins/hide-my-app-list/`；命中日志沿用示例仓库的
+`console.log` 输出接口。
+
 [module.js](module.js) 在 `system_server` 中挂接 AppsFilter 的
 `shouldFilterApplication`，并在 PackageManager 返回安装列表时按调用方规则过滤。
 开启单应用 `aggressiveFilter` 后，也过滤 Intent 解析结果。
@@ -8,6 +12,8 @@
 构建脚本按源码 SHA-256 的前 12 位生成类名，使用 D8 生成 DEX，并把类名与
 base64 DEX 内嵌到设备模块；运行时通过 `InMemoryDexClassLoader` 加载。
 `verbose: true` 时使用 JS 路径输出命中日志，默认最多 40 条。
+Java 过滤器在需要时获取 PackageManager；服务尚未发布时保留系统查询结果，
+按 500 ms 间隔重新尝试，临时不可用状态不写入 UID 缓存。
 
 ## 运行与配置
 
@@ -17,6 +23,9 @@ base64 DEX 内嵌到设备模块；运行时通过 `InMemoryDexClassLoader` 加�
    再手动开启。修改源码后可导入 `hide-my-app-list.zip` 更新同 ID 插件。
 3. 在调用方 App 中重新查询包列表，对照规则与实际返回结果。模块加载前已缓存的
    应用列表不会被自动清除，需要重新触发查询。
+
+WebUI 的“设置”页还提供管理器的系统数据隔离开关。该设置通过管理器接口单独保存，
+与下面的 HMA 规则配置分开；修改后按界面提示检查实际状态。
 
 配置示例：
 

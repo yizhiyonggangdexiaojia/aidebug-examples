@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GMS Prop Spoof · pif.prop</title>
+<script>
+  function syncTheme() {
+    const dark = window.Aidebug?.isDark?.() === true;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  }
+  syncTheme();
+  window.addEventListener('focus', syncTheme);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncTheme();
+  });
+</script>
+<style>
+  :root {
+    color-scheme: only light;
+    --bg:#f5f6f8; --card:#fff; --soft:#f0f1f4; --ink:#1c1d20; --muted:#737780; --line:#e5e7eb;
+    --accent:#2563df; --tint:#eaf0ff; --error:#b3261e; --alert:#fff1ef;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg:#141414; --card:#202020; --soft:#2b2b2d; --ink:#f0f0f2; --muted:#a4a4ab; --line:#343436;
+    --accent:#9abaff; --tint:#283449; --error:#ffb4ab; --alert:#442926;
+  }
+  * { box-sizing:border-box }
+  [hidden] { display:none !important }
+  body { margin:0; color:var(--ink); background:var(--bg); font:15px/1.5 system-ui,sans-serif }
+  main { max-width:760px; margin:auto; padding:calc(22px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom)) }
+  header,.toolbar,.source,.badge,button,.search { display:flex; align-items:center }
+  header,.toolbar { justify-content:space-between; gap:8px }
+  header { margin:0 2px 18px }
+  h1,h2,p,dl,dd { margin:0 }
+  h1 { font-size:25px; font-weight:700 }
+  h2 { font-size:16px; font-weight:650 }
+  svg { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+  .badge { gap:5px; padding:5px 10px; border-radius:20px; color:var(--accent); background:var(--tint); font-size:12px; font-weight:600 }
+  .badge svg { width:16px; height:16px }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px }
+  .source { padding:16px; gap:12px }
+  .file { display:grid; place-items:center; background:var(--tint); color:var(--accent); width:46px; height:46px; border-radius:14px; flex:none }
+  .file svg { width:26px; height:26px }
+  .info { min-width:0; flex:1 }
+  .info strong { font-size:17px }
+  .path { margin-top:2px; font:12px/1.5 monospace; color:var(--muted); overflow-wrap:anywhere }
+  button { justify-content:center; min-height:44px; min-width:44px; font:inherit; color:var(--accent); border:0; cursor:pointer; background:transparent; border-radius:12px }
+  button:active { background:var(--tint); transform:scale(.96) }
+  button:focus-visible,.search:focus-within { outline:2px solid var(--accent); outline-offset:2px }
+  #reload { background:var(--soft); border-radius:50% }
+  #reload:disabled svg { animation:rotate 1s linear infinite }
+  @keyframes rotate { to { transform:rotate(360deg) } }
+  @media (prefers-reduced-motion:reduce) { #reload:disabled svg { animation:none } }
+  #notice,#error,.empty { color:var(--muted); font-size:14px; padding:14px; text-align:center }
+  #error { margin-top:12px; text-align:left; border-radius:14px; color:var(--error); background:var(--alert); overflow-wrap:anywhere }
+  #notice:empty,#error:empty { display:none }
+  .toolbar { margin:12px 0 6px 3px }
+  #status { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; font-weight:500; margin-left:6px }
+  #clear { padding:0 6px; font-size:13px }
+  .search { padding:0 14px; gap:10px; border-radius:14px; color:var(--muted); margin-bottom:12px }
+  input { flex:1; min-width:0; height:46px; padding:0; color:var(--ink); background:transparent; font:inherit; border:0; outline:none }
+  input::placeholder { color:var(--muted) }
+  .editor { padding:16px; margin-top:12px }
+  .editor label { display:block; font-weight:650; margin-bottom:8px }
+  textarea { display:block; width:100%; min-height:280px; resize:vertical; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--soft); color:var(--ink); font:13px/1.65 monospace; tab-size:2 }
+  textarea:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+  .hint { margin-top:10px; color:var(--muted); font-size:13px }
+  dl { padding:0 16px; overflow-wrap:anywhere }
+  dt,dd { white-space:pre-wrap }
+  dt { padding-top:14px; color:var(--accent); font:600 13px/1.5 monospace }
+  dd { padding:4px 0 14px; font:14px/1.6 monospace }
+  dd+dt { border-top:1px solid var(--line) }
+  .empty { padding:30px 12px }
+  @media (max-width:380px) {
+    .source { padding:12px; gap:9px }
+    .file { width:38px; height:38px; border-radius:11px }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>GMS Prop Spoof</h1>
+    <span class="badge">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+      v0.3.2
+    </span>
+  </header>
+  <section class="source card" aria-label="数据来源">
+    <span class="file">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-7-7Zm0 0v7h7M10 12l-2.5 3 2.5 3m4-6 2.5 3-2.5 3"/></svg>
+    </span>
+    <div class="info">
+      <strong>pif.prop</strong>
+      <p class="path">模块配置 · config.json</p>
+    </div>
+    <button id="import" title="导入 pif.prop" aria-label="导入 pif.prop">导入</button>
+    <button id="save" title="保存为模块配置" aria-label="保存为模块配置">保存</button>
+    <button id="reload" title="重新读取" aria-label="重新读取">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6M20 10a8 8 0 1 0-.7 6"/></svg>
+    </button>
+  </section>
+  <input id="file" type="file" accept=".prop,text/plain" hidden>
+  <section class="editor card">
+    <label for="editor">配置内容</label>
+    <textarea id="editor" spellcheck="false" aria-describedby="help" placeholder="FINGERPRINT=brand/product/device:release/id/incremental:type/tags&#10;MANUFACTURER=...&#10;MODEL=...&#10;SECURITY_PATCH=YYYY-MM-DD&#10;DEVICE_INITIAL_SDK_INT=32&#10;spoofBuild=true&#10;spoofProps=true&#10;spoofProvider=false&#10;spoofSignature=false&#10;spoofVendingBuild=true&#10;spoofVendingSdk=false&#10;DEBUG=false"></textarea>
+    <p class="hint" id="help">按 PlayIntegrityFix inject_s 读取 KEY=VALUE：支持 # 注释，重复键保留首次值，FINGERPRINT 展开为 Build 字段。默认 spoofBuild / spoofProps 开启，其余开关关闭。</p>
+    <p class="hint">GMS unstable 和 Play Store 按配置同步 Build 与 property。SDK_INT 可选，必须不高于实际运行环境；DEVICE_INITIAL_SDK_INT 是设备初始 API 等级。Play Store 同步属性需要同时开启 spoofVendingBuild 和 spoofProps；spoofProvider 和 spoofSignature 请保持 false。</p>
+  </section>
+  <p id="notice" role="status"></p>
+  <p id="error" role="alert"></p>
+  <section id="preview" hidden>
+    <div class="toolbar">
+      <h2>配置预览 <span id="status" role="status"></span></h2>
+    </div>
+    <label class="search card">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input type="search" id="search" placeholder="搜索属性名或值" aria-label="搜索属性名或值">
+    </label>
+    <div class="card">
+      <dl id="rows"></dl>
+      <p class="empty" id="empty" hidden></p>
+    </div>
+  </section>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const search = byId('search');
+  const reload = byId('reload');
+  const preview = byId('preview');
+  const editor = byId('editor');
+  let entries = [];
+
+  function updatePreview() {
+    const values = new Map();
+    const trim = value => value.replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, '');
+    for (const line of editor.value.split('\n')) {
+      const text = trim(line.split('#', 1)[0]);
+      const equals = text.indexOf('=');
+      if (equals < 0) continue;
+      const key = trim(text.slice(0, equals));
+      if (!values.has(key)) values.set(key, trim(text.slice(equals + 1)));
+    }
+    entries = Array.from(values);
+    preview.hidden = false;
+    render();
+  }
+
+  function render() {
+    const query = search.value.trim().toLowerCase();
+    const fragment = document.createDocumentFragment();
+    let count = 0;
+    for (const [key, value] of entries) {
+      if (query && !key.toLowerCase().includes(query) && !value.toLowerCase().includes(query)) continue;
+      const name = document.createElement('dt');
+      const data = document.createElement('dd');
+      name.textContent = key || '""';
+      data.textContent = value;
+      fragment.append(name, data);
+      count++;
+    }
+    byId('rows').replaceChildren(fragment);
+    byId('status').textContent = query ? count + ' / ' + entries.length : entries.length + ' 项';
+    byId('empty').hidden = count !== 0;
+    byId('empty').textContent = entries.length ? '没有匹配的属性' : '文件中没有属性';
+  }
+
+  async function loadPif() {
+    if (reload.disabled) return;
+    reload.disabled = true;
+    byId('error').textContent = '';
+    byId('notice').textContent = '正在读取模块配置…';
+    try {
+      const config = await window.Aidebug.readConfig();
+      if (config.pifProp !== undefined && typeof config.pifProp !== 'string') {
+        throw new Error('模块配置 pifProp 必须是文本');
+      }
+      editor.value = config.pifProp || '';
+      updatePreview();
+      byId('notice').textContent = editor.value ? '已读取模块配置。' : '导入或粘贴 pif.prop 后保存。';
+    } catch (error) {
+      byId('error').textContent = '读取失败：' + error.message;
+      byId('notice').textContent = '';
+    } finally {
+      reload.disabled = false;
+    }
+  }
+
+  reload.onclick = loadPif;
+  byId('save').onclick = async () => {
+    const button = byId('save');
+    button.disabled = true;
+    try {
+      const result = await window.Aidebug.writeConfig({pifProp: editor.value});
+      if (!result.ok) throw new Error(result.stderr || '宿主未能写入 config.json');
+      byId('notice').textContent = '已保存为模块配置。下次手动加载目标进程时生效。';
+      byId('error').textContent = '';
+    } catch (e) {
+      byId('error').textContent = '保存失败：' + e.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+  byId('import').onclick = () => byId('file').click();
+  byId('file').onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      editor.value = await file.text();
+      updatePreview();
+      byId('notice').textContent = '已导入 ' + file.name + '，保存后生效。';
+      byId('error').textContent = '';
+    } catch (error) {
+      byId('error').textContent = '导入失败：' + error.message;
+    } finally {
+      event.target.value = '';
+    }
+  };
+  editor.oninput = updatePreview;
+  search.oninput = render;
+  loadPif();
+</script>
+</body>
+</html>

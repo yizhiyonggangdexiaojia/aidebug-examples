@@ -25,5 +25,12 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - run: sdkmanager "platforms;android-34" "build-tools;35.0.0"
       - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --force-reinstall sdk/aidebug-0.10.0-py3-none-any.whl
+          .venv/bin/aidebug version
+          .venv/bin/aidebug run --help
+          ./node_modules/.bin/aidebug version
+          ./node_modules/.bin/aidebug --help
       - run: npm run check
       - run: python3 tools/package_modules.py

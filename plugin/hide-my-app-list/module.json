@@ -1,13 +1,17 @@
 {
   "id": "hide-my-app-list",
   "name": "Hide My App List",
-  "version": "1.6.0",
-  "versionCode": 10600,
+  "version": "1.7.2",
+  "versionCode": 10702,
   "author": "aidebug",
-  "description": "在 system_server 内过滤应用可见性，支持单应用激进意图过滤",
+  "description": "在 system_server 内过滤应用可见性，支持单应用激进意图过滤和系统数据隔离设置",
   "entry": "module.js",
   "webui": "webroot/index.html",
-  "apps": {},
+  "apps": {
+    "system_server": {
+      "mode": "attach"
+    }
+  },
   "config": {
     "rules": {},
     "exempt": [],

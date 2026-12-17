@@ -20,13 +20,17 @@ import org.json.JSONObject;
 /** 模块私有的批量过滤器。规则实例随脚本释放；不修改系统的可见性缓存。 */
 public final class QueryFilter {
     private static final long CACHE_TTL = 15000;
+    private static final long MANAGER_RETRY_MS = 500;
     private final Map<String, Rule> rules = new HashMap<>();
     private final Set<String> exempt = new HashSet<>();
     private final ConcurrentHashMap<Integer, Callers> callers = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Class<?>, Method> uidMethods = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Class<?>, Method> listMethods = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Class<?>, Method> nameMethods = new ConcurrentHashMap<>();
-    private final Object packageManager;
+    private final Method getPackageManager;
+    private volatile Object packageManager;
+    private final AtomicLong managerRetryAt = new AtomicLong();
+    private final Callers unavailable = new Callers(0, new String[0], rules);
     private final Method getPackagesForUid;
     private final AtomicLong calls = new AtomicLong(), listCalls = new AtomicLong();
     private final AtomicLong intentCalls = new AtomicLong(), filtered = new AtomicLong();
@@ -74,10 +78,26 @@ public final class QueryFilter {
         }
         JSONArray exceptions = config.getJSONArray("exempt");
         for (int i = 0; i < exceptions.length(); i++) exempt.add(exceptions.getString(i));
-        packageManager = Class.forName("android.app.AppGlobals")
-            .getMethod("getPackageManager").invoke(null);
-        getPackagesForUid = packageManager.getClass().getMethod("getPackagesForUid", int.class);
+        // system_server 可能早于 package 服务发布就加载模块，只解析接口，不在构造时获取实例。
+        getPackageManager = Class.forName("android.app.AppGlobals").getMethod("getPackageManager");
+        getPackagesForUid = getPackageManager.getReturnType().getMethod("getPackagesForUid", int.class);
         getPackagesForUid.setAccessible(true);
+    }
+
+    private Object resolvePackageManager(long now) throws Exception {
+        Object manager = packageManager;
+        if (manager != null) return manager;
+
+        // 不阻塞 system_server：获取中或退避期内的其他查询沿用系统结果。
+        long retryAt = managerRetryAt.get();
+        if (now < retryAt || !managerRetryAt.compareAndSet(retryAt, Long.MAX_VALUE))
+            return packageManager;
+        try {
+            if (packageManager == null) packageManager = getPackageManager.invoke(null);
+            return packageManager;
+        } finally {
+            managerRetryAt.set(packageManager == null ? SystemClock.uptimeMillis() + MANAGER_RETRY_MS : 0);
+        }
     }
 
     private Callers callers(Object computer, int uid) throws Exception {
@@ -99,8 +119,11 @@ public final class QueryFilter {
             }
             if (method != getPackagesForUid) names = (String[]) method.invoke(computer, uid);
         }
-        if (names == null || names.length == 0)
-            names = (String[]) getPackagesForUid.invoke(packageManager, uid);
+        if (names == null || names.length == 0) {
+            Object manager = resolvePackageManager(now);
+            if (manager == null) return unavailable; // 临时空值不进入 UID 缓存。
+            names = (String[]) getPackagesForUid.invoke(manager, uid);
+        }
         if (names == null) names = new String[0];
         cached = new Callers(now, names, rules);
         // 回收过期 UID，避免长时间运行把临时/隔离 UID 永久留在表中。

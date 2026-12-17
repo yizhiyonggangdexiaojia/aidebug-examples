@@ -1,0 +1,15 @@
+{
+  "id": "open-activity-hook",
+  "name": "Open & Activity Hook",
+  "version": "1.0.0",
+  "versionCode": 10000,
+  "author": "aidebug",
+  "description": "启用 textShadow，记录 libc open 与 Activity.onCreate 调用",
+  "entry": "module.js",
+  "apps": {
+    "com.zhenxi.hunter:hunter_main_process": {
+      "mode": "spawn"
+    }
+  },
+  "config": {}
+}

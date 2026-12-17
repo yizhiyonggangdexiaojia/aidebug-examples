@@ -192,6 +192,7 @@ function showPage(next) {
   if (page === 'apps') renderRules();
   if (page === 'rule') renderDraft();
   if (page === 'picker') renderPicker();
+  if (page === 'settings') void syncIsolation();
   if (page === 'advanced' && !jsonDirty) $('json').value = JSON.stringify(config, null, 2);
   if (page === 'logs') void loadStatus();
   window.scrollTo(0, 0);
@@ -214,6 +215,86 @@ function confirmAction(title, text, action) {
     $('confirm-dialog').oncancel = () => resolve(false);
   });
 }
+
+// 只管理系统属性，不写入模块规则，也不在模块加载时重放。
+const isolationOptions = [
+  {input: $('app-data'), name: 'App Data', property: 'persist.zygote.app_data_isolation', fallback: true},
+  {input: $('vold-data'), name: 'Vold App Data', property: 'persist.sys.vold_app_data_isolation_enabled', fallback: false}
+];
+let isolationBusy = false;
+
+function isolationValue(raw) {
+  if (raw === 'unset') return null;
+  if (['1', 'true', 'y', 'yes', 'on'].includes(raw)) return true;
+  if (['0', 'false', 'n', 'no', 'off'].includes(raw)) return false;
+  throw new Error('无法识别系统数据隔离属性，请检查系统配置。');
+}
+
+async function readIsolation() {
+  const commands = ['getprop ro.build.version.sdk', ...isolationOptions.map(o => 'getprop ' + o.property + ' unset')];
+  const result = await exec(commands.join(' && '));
+  if (result.errno !== 0) throw new Error(result.stderr || result.error || '读取系统数据隔离设置失败。');
+  const [sdk, ...values] = result.stdout.trim().split(/\r?\n/);
+  if (!/^\d+$/.test(sdk) || values.length !== isolationOptions.length) {
+    throw new Error('系统版本或数据隔离属性读取不完整。');
+  }
+  if (Number(sdk) < 30) return null;
+  return values.map(isolationValue);
+}
+
+async function syncIsolation(change) {
+  if (isolationBusy) return;
+  isolationBusy = true;
+  const note = $('isolation-note');
+  const options = $('isolation-options');
+  const enabled = change?.input.checked;
+  for (const {input} of isolationOptions) input.disabled = true;
+  showError('isolation-error');
+  let writeError = '';
+  try {
+    if (change) {
+      change.input.checked = !enabled; // 确认并回读前保留原状态。
+      const action = enabled ? '开启' : '关闭';
+      const warning = !enabled ? '关闭可能降低应用之间的数据隔离程度。' :
+        change.input.id === 'vold-data' ? '部分系统可能不支持此功能，开启后可能出现存储访问异常或系统不稳定。' : '';
+      if (!await confirmAction(action + ' ' + change.name + ' 隔离？',
+        warning + '这会修改全设备的持久设置，重启后应用。停用或卸载模块不会还原。', action)) return;
+      try {
+        const result = await exec('setprop ' + change.property + (enabled ? ' 1' : ' 0'));
+        if (result.errno !== 0) writeError = result.stderr || result.error || '写入失败，请检查 root 权限。';
+      } catch (error) { writeError = error.message; }
+    }
+
+    // 即使写命令超时或报错，也以重新读取的值显示；不自动重试写入。
+    const values = await readIsolation();
+    options.hidden = !values;
+    if (!values) {
+      note.textContent = '系统数据隔离需要 Android 11 或更高版本。';
+      return;
+    }
+    isolationOptions.forEach(({input, fallback}, index) => {
+      input.checked = values[index] ?? fallback;
+      $(input.id + '-state').textContent = (values[index] === null ? '未设置，默认' : '已配置为') +
+        (input.checked ? '开启' : '关闭');
+    });
+    note.textContent = '仅显示系统配置，不代表当前挂载状态。修改需要 root 权限和重启设备，停用模块不会还原。';
+    if (change) {
+      if (writeError) showError('isolation-error', writeError);
+      else if (values[isolationOptions.indexOf(change)] !== enabled) {
+        showError('isolation-error', '属性回读与预期不符，已显示实际配置。');
+      } else notify(change.name + ' 隔离设置已保存，请重启设备。');
+    }
+  } catch (error) {
+    options.hidden = true;
+    note.textContent = '无法确认当前配置，请重新进入设置页读取。';
+    showError('isolation-error', [writeError, error.message].filter(Boolean).join(' '));
+  } finally {
+    for (const {input} of isolationOptions) input.disabled = options.hidden;
+    isolationBusy = false;
+  }
+}
+
+for (const option of isolationOptions) option.input.onchange = () => syncIsolation(option);
 
 async function startRule(caller) {
   if (!loaded) return;
