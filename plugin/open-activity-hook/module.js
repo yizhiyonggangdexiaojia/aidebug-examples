@@ -34,25 +34,25 @@
     Java.performNow(function () {
         const Activity = Java.use('android.app.Activity');
         const Toast = Java.use('android.widget.Toast');
-        Activity.onCreate.overload('android.os.Bundle').attach({
-            onEnter: function () {
-                const activityClass = this.receiver.getClass();
+        const onCreate = Activity.onCreate.overload('android.os.Bundle');
+        onCreate.implementation = function (bundle) {
+            const activityClass = this.getClass();
+            try {
+                const message = 'Activity.onCreate: ' + activityClass.getName();
+                log(message);
+                const toast = Toast.makeText.overload(
+                    'android.content.Context', 'java.lang.CharSequence', 'int'
+                )(this, message, 0); // Toast.LENGTH_SHORT
                 try {
-                    const message = 'Activity.onCreate: ' + activityClass.getName();
-                    log(message);
-                    const toast = Toast.makeText.overload(
-                        'android.content.Context', 'java.lang.CharSequence', 'int'
-                    )(this.receiver, message, 0); // Toast.LENGTH_SHORT
-                    try {
-                        toast.show();
-                    } finally {
-                        toast.$dispose();
-                    }
+                    toast.show();
                 } finally {
-                    activityClass.$dispose();
+                    toast.$dispose();
                 }
+            } finally {
+                activityClass.$dispose();
             }
-        });
+            return onCreate.call(this, bundle);
+        };
     });
 
     log('Hooks installed: libc.so!open, Activity.onCreate(Bundle), textShadow=on');

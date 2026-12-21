@@ -1,9 +1,10 @@
 # Open & Activity Hook
 
-当前版本为 **1.0.0**，[module.js](module.js) 与清单同步自 aidebug 的
-`src/plugins/open-activity-hook/`。模块先执行 `TextShadow.enable(true)`，
+当前版本为 **1.0.0**。[module.js](module.js) 先执行 `TextShadow.enable(true)`，
 再记录 `libc.so!open` 的路径、flags 和返回值，以及
-`Activity.onCreate(Bundle)` 的 Activity 类名。Activity 创建时会显示 Toast。
+`Activity.onCreate(Bundle)` 的 Activity 类名。Java Hook 使用常规的
+`.implementation` 替换实现，通过 `this` 访问 Activity，显示 Toast 后使用
+`onCreate.call(this, bundle)` 调用原方法。
 
 ## 运行
 
