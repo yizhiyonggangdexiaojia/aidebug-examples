@@ -26,9 +26,9 @@ RPC 另外需要能运行 ADB 的电脑，以及 Python 3.9+ 或 Node 18+。
 
 1. 从 aidebug 发行方获取管理 APK。在手机安装管理 App，输入有效激活码，
    再点“运行组件 → 安装／更新”，最后启动服务。
-2. 从 [v0.3.1 Release](https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/tag/v0.3.1)
+2. 从 [v0.3.2 Release](https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/tag/v0.3.2)
    下载 `aidebug-demo.apk` 和需要的模块 ZIP。安装演示 App；它不申请联网、存储或 root 权限。
-   本地新增或更新的插件按下文从源码构建，不包含在该历史 Release 中。
+   本次 Release 包含上表五个插件，也可按下文从源码构建。
 3. 导入需要的模块，选择演示 App `dev.aidebug.examples.demo` 的作用域和
    `spawn` 模式，再手动开启。模块 ZIP 都带 `disable`，导入后默认关闭。
 4. Hook 示例还需在管理 App 中手动启用内核框架、加载 `xiaojia-hide`。
@@ -48,7 +48,7 @@ Root Manager、HMA、GMS Prop Spoof 与 Open & Activity Hook；可直接选择�
 git clone https://github.com/yizhiyonggangdexiaojia/aidebug-examples.git
 cd aidebug-examples
 mkdir -p dist
-RELEASE_URL="https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/download/v0.3.1"
+RELEASE_URL="https://github.com/yizhiyonggangdexiaojia/aidebug-examples/releases/download/v0.3.2"
 curl -fL "$RELEASE_URL/aidebug-demo.apk" -o dist/aidebug-demo.apk
 adb devices -l
 export SERIAL="替换成 adb devices 输出的设备序列号"
