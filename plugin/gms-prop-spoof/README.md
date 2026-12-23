@@ -5,6 +5,10 @@
 GMS unstable 按配置更新 Build 字段与 property 私有映射，Vending 使用对应的兼容分支。
 系统全局 `getprop` 保持原值；身份字段的修改不会补齐新版 framework API。
 
+进程分支直接使用运行时的 `Process.name`，保留完整进程名；spawn 使用启动通道捕获的身份。
+模块不再自行读取 `/proc/self/cmdline`，也不依赖不同的 `__MODULE_ID__` 区分进程。
+运行时无法提供名称时明确报错。
+
 ## 运行与配置
 
 1. 按[仓库教程](../../README.md)准备 aidebug 并启动服务。

@@ -37,8 +37,8 @@ RPC 另外需要能运行 ADB 的电脑，以及 Python 3.9+ 或 Node 18+。
 `xiaojia-hide` 是免导入的内置条目，加载和卸载仍由用户点击操作。
 Root Manager 和 HMA 首次安装默认关闭；这三个使用示例无需开启它们。
 插件的作用域和运行条件见 [plugin/README.md](plugin/README.md)。管理 App 已内置
-Root Manager、HMA、GMS Prop Spoof 与 Open & Activity Hook；可直接选择作用域后
-手动开启，也可以按插件教程构建并导入更新。
+Root Manager、HMA、GMS Prop Spoof、Open & Activity Hook 与 SSL Writer；可直接选择作用域后
+手动开启，更新内置模块时在管理器中更新运行组件。
 
 ## 下载与运行
 

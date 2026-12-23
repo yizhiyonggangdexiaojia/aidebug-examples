@@ -11,8 +11,9 @@
 
 1. 按[仓库教程](../../README.md)准备 aidebug，启用内核框架并加载内置
    `xiaojia-hide`，启动服务。
-2. 导入 `ssl-writer.zip`，选择需要观察的 App 作用域。`spawn` 可从启动开始观察；
-   `attach` 只记录模块加载之后的调用。
+2. 在管理器安装或更新运行组件后，SSL Writer 已内置，选择需要观察的 App 作用域。
+   使用尚未内置该模块的旧管理器时，可导入 `ssl-writer.zip`。
+   `spawn` 可从启动开始观察；`attach` 只记录模块加载之后的调用。
 3. 在模块“配置”页面设置记录容量与域名范围，手动开启模块，重新打开目标 App
    并触发实际请求。演示 App 不联网，需使用有 TLS 请求的目标 App。
 4. 再打开模块“配置”页面，在 WebUI 选择历史会话、查看详情或导出 HAR。
@@ -43,7 +44,8 @@
 Hook 列表、请求响应计数、`storagePath`、`storageError`、`diskFull`。
 `sslWriter.snapshot(after, count)` 分批返回更新的会话，也通过 `rpc.exports` 提供。
 
-模块扫描名称含 `ssl`、`boringssl` 或 `cronet` 的库并跟踪后续动态加载。
+模块只在加载时扫描名称含 `ssl`、`boringssl` 或 `cronet` 的已有库，
+保留标准读写与 `_ex` 入口及 `SSL_free`，后续加载的库不再扫描。
 目标 TLS 入口必须可发现；未导出符号、不同 TLS 实现或 HTTP/3 不保证覆盖。
 应对照 Hook 列表、请求计数和实际流量核对结果。关闭模块并重开目标 App 后停止采集，
 已保存的历史保留到 App 缓存被清理或历史轮换。

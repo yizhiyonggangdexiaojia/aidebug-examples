@@ -131,7 +131,7 @@
             return fd;
         });
     }
-    function readText(path, stopAtNul = false) {
+    function readText(path) {
         const fd = openReadOnly(path);
         let buffer;
         try {
@@ -141,12 +141,6 @@
                 const count = Number(read(fd, buffer, 4096));
                 if (count < 0) throw nativeError('read', count, 'path=' + path);
                 if (!count) return text;
-                if (stopAtNul) {
-                    // cmdline 是 NUL 分隔的字节记录，必须在字符串解码前截断。
-                    const data = new Uint8Array(buffer.readByteArray(count));
-                    const end = data.indexOf(0);
-                    if (end >= 0) return text + buffer.readCString(end);
-                }
                 text += buffer.readCString(count);
             }
         } finally {
@@ -156,21 +150,10 @@
     }
 
     stage = 'process-name';
-    // spawn 注入发生在 fork 之后、argv 写入之前，此时 cmdline 仍是父进程的值。
-    // spawn.conf 为每个目标配置独立 module id，这种情况下按 id 判定进程角色。
-    const spawnRoles = {
-        'gms-prop-spoof-gms': 'com.google.android.gms',
-        'gms-prop-spoof-unstable': 'com.google.android.gms.unstable',
-        'gms-prop-spoof-vending': 'com.android.vending'
-    };
-    const moduleId = typeof __MODULE_ID__ === 'string' ? __MODULE_ID__ : '';
-    if (spawnRoles[moduleId]) {
-        processName = spawnRoles[moduleId];
-    } else {
-        processName = readText('/proc/self/cmdline', true);
-    }
-    log('process=' + JSON.stringify(processName) + ' length=' + processName.length +
-        ' module=' + JSON.stringify(moduleId));
+    // 使用运行时提供的完整进程名，spawn 时由启动通道交付。
+    processName = Process.name;
+    if (!processName) throw new Error('gms-prop-spoof requires an available process name');
+    log('process=' + JSON.stringify(processName) + ' length=' + processName.length);
     // GMS manifest 使用 .unstable；:unstable 是本项目作用域中的同一目标名称。
     const unstable = processName === 'com.google.android.gms.unstable' ||
         processName === 'com.google.android.gms:unstable';

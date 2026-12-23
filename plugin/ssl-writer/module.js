@@ -6,6 +6,9 @@
  * debug 通过 rpc.exports.snapshot 分批拉取较大的报文。
  */
 (function () {
+    // 在安装 TLS Hook 前启用 textShadow。
+    TextShadow.enable(true);
+
     const config = typeof __MODULE_CONFIG__ === 'object' ? __MODULE_CONFIG__ : {};
     function limit(name, value, min, max) {
         const n = config[name] === undefined ? value : Number(config[name]);
@@ -96,7 +99,6 @@
     function setupStorage() {
         if (config.saveOnDevice === false) return;
         const fopen = nativeFunction('fopen', 'pointer', ['pointer', 'pointer']);
-        const fread = nativeFunction('fread', 'size_t', ['pointer', 'size_t', 'size_t', 'pointer']);
         const fwrite = nativeFunction('fwrite', 'size_t', ['pointer', 'size_t', 'size_t', 'pointer']);
         const fclose = nativeFunction('fclose', 'int', ['pointer']);
         const mkdir = nativeFunction('mkdir', 'int', ['pointer', 'uint']);
@@ -122,13 +124,9 @@
                 Memory.free(p); Memory.free(m);
             }
         }
-        const process = file('/proc/self/cmdline', 'r', fd => {
-            const data = Memory.alloc(256);
-            try {
-                const n = Number(fread(data, 1, 255, fd));
-                return ascii(new Uint8Array(data.readByteArray(n))).split('\0')[0];
-            } finally { Memory.free(data); }
-        });
+        // 使用运行时提供的进程身份，避免初始化阶段读取 cmdline 的临时值。
+        const process = Process.name;
+        if (!process) throw new Error('device history requires an available process name');
         const pkg = process.split(':')[0];
         if (uid % 100000 < 10000 || !/^[A-Za-z0-9_.]+$/.test(pkg))
             throw new Error('device history requires an ordinary application process');
@@ -688,17 +686,7 @@
             hooks.set(String(free), { name: 'SSL_free', module, hook });
         }
     }
-    function scan() {
-        Process.enumerateModules().filter(m => /ssl|boringssl|cronet/i.test(m.name)).forEach(m => install(m.path));
-    }
-    scan();
-    for (const name of ['android_dlopen_ext', 'dlopen']) {
-        const address = Module.findExportByName('libdl.so', name) || Module.findExportByName('libc.so', name);
-        if (address && !hooks.has(String(address))) {
-            const hook = Interceptor.attach(address, { onLeave(retval) { if (!retval.isNull()) scan(); } });
-            hooks.set(String(address), { name, module: 'libdl.so', hook });
-        }
-    }
+    Process.enumerateModules().filter(m => /ssl|boringssl|cronet/i.test(m.name)).forEach(m => install(m.path));
     const api = {
         stats() {
             return Object.assign({}, stats, { captureId, startedAt, hooks: Array.from(hooks.values()).map(h => h.name),
