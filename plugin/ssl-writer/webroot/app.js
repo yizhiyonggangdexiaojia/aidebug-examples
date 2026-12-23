@@ -7,6 +7,7 @@ const header = (message, key) => message?.headers.find(h => h.name.toLowerCase()
 const flowKey = f => f.captureId + ':' + f.id;
 const size = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
 const phone = !!window.Aidebug?.exec;
+const maxDisplayBody = 8 * 1048576;
 // root shell 继承管理器的挂载视图；通过 init 的根目录读取实际用户数据。
 const historyRoot = '/proc/1/root';
 let sessions = [], active = '', selected = '', tab = 'overview', bodyMode = 'pretty';
@@ -139,7 +140,7 @@ async function decoded(message) {
         const {done, value} = await reader.read();
         if (done) break;
         total += value.length;
-        if (total > 8 * 1048576) throw new Error('解压正文超过 8 MiB 展示上限');
+        if (total > maxDisplayBody) throw new Error('解压正文超过 8 MiB 展示上限');
         chunks.push(value);
       }
     } finally { await reader.cancel(); }
@@ -204,6 +205,7 @@ async function detail() {
       '<span>' + size(message.bodyCaptured) + '</span></div>';
     let text = '';
     try {
+      if (message.bodyCaptured > maxDisplayBody) throw new Error('正文超过 8 MiB 展示上限，未展开显示；已捕获内容可导出 HAR。');
       if (bodyMode === 'hex') text = hex(bytesOf(message));
       else if (bodyMode === 'base64') text = message.bodyBase64;
       else {
@@ -215,7 +217,8 @@ async function detail() {
           else { try { text = JSON.stringify(JSON.parse(text),null,2); } catch (_) {} }
         }
       }
-    } catch (error) { html += '<p class="warning">' + esc(error.message) + '</p>'; }
+      if (text.length > maxDisplayBody) throw new Error('正文格式化后超过 8 MiB 展示上限，未展开显示；已捕获内容可导出 HAR。');
+    } catch (error) { text = ''; html += '<p class="warning">' + esc(error.message) + '</p>'; }
     html += '<pre>' + esc(text || (message.bodySize ? '' : '(空正文)')) + '</pre>';
   }
   if (version === detailVersion) {$('detail').innerHTML = html;renderedDetailKey=key;}
@@ -433,9 +436,9 @@ $('file').onchange=async()=>{
 };
 async function settings(){
   try{
-    if(!phone)throw new Error('电脑端采集参数由 capture 命令设置：--flows、--max-body、--include、--exclude');
+    if(!phone)throw new Error('电脑端采集参数由 capture 命令设置：--flows、--include、--exclude');
     const c=await window.Aidebug.readConfig();
-    $('max-flows').value=c.maxFlows??500;$('max-body').value=c.maxBody??65536;$('max-disk').value=(c.maxDiskBytes??16777216)/1048576;
+    $('max-flows').value=c.maxFlows??500;$('max-disk').value=(c.maxDiskBytes??16777216)/1048576;
     $('include-hosts').value=(c.includeHosts||[]).join(',');$('exclude-hosts').value=(c.excludeHosts||[]).join(',');
     $('save-device').checked=c.saveOnDevice!==false;$('settings-dialog').showModal();
   }catch(error){notify(error.message);}
@@ -445,7 +448,8 @@ $('save-settings').onclick=async()=>{
   try{
     if(!$('settings-dialog').querySelector('form').reportValidity())return;
     const c=await window.Aidebug.readConfig(),list=id=>$(id).value.split(/[,\s]+/).filter(Boolean);
-    Object.assign(c,{maxFlows:Number($('max-flows').value),maxBody:Number($('max-body').value),
+    delete c.maxBody;
+    Object.assign(c,{maxFlows:Number($('max-flows').value),
       maxDiskBytes:Number($('max-disk').value)*1048576,includeHosts:list('include-hosts'),excludeHosts:list('exclude-hosts'),
       saveOnDevice:$('save-device').checked});
     const result=await window.Aidebug.writeConfig(c);if(!result.ok)throw new Error(result.stderr||'保存失败');

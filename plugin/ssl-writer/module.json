@@ -10,7 +10,6 @@
   "apps": {},
   "config": {
     "maxFlows": 500,
-    "maxBody": 65536,
     "maxDiskBytes": 16777216,
     "maxHistorySessions": 10,
     "saveOnDevice": true,

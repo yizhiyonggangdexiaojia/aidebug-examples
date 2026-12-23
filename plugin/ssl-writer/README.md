@@ -23,7 +23,6 @@
 ```json
 {
   "maxFlows": 500,
-  "maxBody": 65536,
   "maxDiskBytes": 16777216,
   "maxHistorySessions": 10,
   "saveOnDevice": true,
@@ -34,8 +33,10 @@
 ```
 
 `includeHosts` 为空时接受全部域名，可填写精确域名或 `*.example.com`；
-`excludeHosts` 优先排除。正文达到 `maxBody` 后标记截断，持久日志达到
-`maxDiskBytes` 后停止追加；旧历史按 `maxHistorySessions` 清理。
+`excludeHosts` 优先排除。单条正文不再设置采集上限，旧配置中的 `maxBody` 不再生效；
+总正文内存仍限制为 16 MiB，持久日志达到 `maxDiskBytes` 后停止追加；
+旧历史按 `maxHistorySessions` 清理。页面不展开超过 8 MiB 的正文、解压结果或格式化文本，
+已捕获内容仍保留在历史记录和 HAR 导出中。
 `saveOnDevice: false` 只保留当前进程的内存记录。
 
 手机记录保存在 App 实际 Android 用户目录的

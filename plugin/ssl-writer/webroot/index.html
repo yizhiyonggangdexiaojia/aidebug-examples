@@ -53,12 +53,11 @@
   <form method="dialog">
     <h3>采集设置</h3>
     <label>保留请求数<input id="max-flows" type="number" min="16" max="2000" required></label>
-    <label>单侧正文上限（字节）<input id="max-body" type="number" min="1024" max="131072" required></label>
     <label>每次抓包磁盘上限（MiB）<input id="max-disk" type="number" min="1" max="64" required></label>
     <label>只抓这些域名<input id="include-hosts" placeholder="空 = 全部；支持 *.example.com"></label>
     <label>排除域名<input id="exclude-hosts" placeholder="逗号分隔"></label>
     <label class="check"><input id="save-device" type="checkbox">保存手机历史记录</label>
-    <p>配置在模块下次加载时生效。HTTP/3、WebSocket 帧和隐藏 SSL 符号的网络库暂不支持。正文超过上限时明确标记截断。</p>
+    <p>配置在模块下次加载时生效。单条正文不设采集上限；超过 8 MiB 的正文不在页面展开，可导出 HAR。总正文内存和磁盘容量保护仍生效。HTTP/3、WebSocket 帧和隐藏 SSL 符号的网络库暂不支持。</p>
     <div class="dialog-actions"><button value="cancel">关闭</button><button type="button" id="save-settings">保存配置</button></div>
   </form>
 </dialog>

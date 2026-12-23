@@ -16,7 +16,6 @@
         return Math.floor(n);
     }
     const maxFlows = limit('maxFlows', 500, 16, 2000);
-    const maxBody = limit('maxBody', 65536, 1024, 131072);
     const maxDisk = limit('maxDiskBytes', 16777216, 1048576, 67108864);
     const maxHistory = limit('maxHistorySessions', 10, 1, 32);
     const maxConnections = 256, maxHeaders = 65536;
@@ -72,7 +71,7 @@
     function bodyAdd(message, bytes) {
         message.bodySize += bytes.length;
         const take = message._keep === false ? 0 :
-            Math.min(bytes.length, maxBody - message._body.length, maxMemoryBody - retainedBodyBytes);
+            Math.min(bytes.length, maxMemoryBody - retainedBodyBytes);
         if (take > 0) { message._body = join(message._body, bytes.subarray(0, take)); retainedBodyBytes += take; }
     }
     function serialMessage(message) {
@@ -180,7 +179,7 @@
                 c => '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4));
         }
         const metadata = { id: captureId, process, pid: Process.id, startedAt, path: dir,
-            maxDiskBytes: maxDisk, maxFlows, maxBody, maxHistorySessions:maxHistory, protocols: ['HTTP/1', 'HTTP/2'] };
+            maxDiskBytes: maxDisk, maxFlows, maxHistorySessions:maxHistory, protocols: ['HTTP/1', 'HTTP/2'] };
         write('session.json', encode(metadata), 'w');
         let pending = [], pendingBytes = 0, statusPending = false, writing = false;
         storage = {
