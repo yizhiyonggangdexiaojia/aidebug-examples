@@ -6,10 +6,11 @@
  * debug 通过 rpc.exports.snapshot 分批拉取较大的报文。
  */
 (function () {
-    // 在安装 TLS Hook 前启用 textShadow。
-    TextShadow.enable(true);
-
     const config = typeof __MODULE_CONFIG__ === 'object' ? __MODULE_CONFIG__ : {};
+    const textShadow = config.textShadow !== false;
+    // 在安装 TLS Hook 前应用 TextShadow 配置。
+    TextShadow.enable(textShadow);
+
     function limit(name, value, min, max) {
         const n = config[name] === undefined ? value : Number(config[name]);
         if (!Number.isFinite(n) || n < min || n > max) throw new Error(name + ' out of range');
@@ -688,7 +689,7 @@
     Process.enumerateModules().filter(m => /ssl|boringssl|cronet/i.test(m.name)).forEach(m => install(m.path));
     const api = {
         stats() {
-            return Object.assign({}, stats, { captureId, startedAt, hooks: Array.from(hooks.values()).map(h => h.name),
+            return Object.assign({}, stats, { captureId, startedAt, textShadow, hooks: Array.from(hooks.values()).map(h => h.name),
                 flows: flows.size, connections: connections.size, revision,
                 storagePath: storage?.metadata.path || '', storageError, diskBytes, diskFull });
         },

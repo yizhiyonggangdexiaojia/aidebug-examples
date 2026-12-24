@@ -9,6 +9,7 @@
   "webui": "webroot/index.html",
   "apps": {},
   "config": {
+    "textShadow": true,
     "maxFlows": 500,
     "maxDiskBytes": 16777216,
     "maxHistorySessions": 10,

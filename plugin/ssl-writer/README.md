@@ -22,6 +22,7 @@
 
 ```json
 {
+  "textShadow": true,
   "maxFlows": 500,
   "maxDiskBytes": 16777216,
   "maxHistorySessions": 10,
@@ -31,6 +32,9 @@
   "verbose": false
 }
 ```
+
+`textShadow` 默认开启，可在 WebUI“设置”中切换；关闭时 TLS Hook 使用普通模式。
+保存后在模块下次加载时生效，`sslWriter.stats().textShadow` 返回本次加载采用的配置。
 
 `includeHosts` 为空时接受全部域名，可填写精确域名或 `*.example.com`；
 `excludeHosts` 优先排除。单条正文不再设置采集上限，旧配置中的 `maxBody` 不再生效；

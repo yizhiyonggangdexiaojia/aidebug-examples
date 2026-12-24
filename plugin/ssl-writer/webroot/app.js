@@ -440,6 +440,7 @@ async function settings(){
     const c=await window.Aidebug.readConfig();
     $('max-flows').value=c.maxFlows??500;$('max-disk').value=(c.maxDiskBytes??16777216)/1048576;
     $('include-hosts').value=(c.includeHosts||[]).join(',');$('exclude-hosts').value=(c.excludeHosts||[]).join(',');
+    $('text-shadow').checked=c.textShadow!==false;
     $('save-device').checked=c.saveOnDevice!==false;$('settings-dialog').showModal();
   }catch(error){notify(error.message);}
 }
@@ -451,7 +452,7 @@ $('save-settings').onclick=async()=>{
     delete c.maxBody;
     Object.assign(c,{maxFlows:Number($('max-flows').value),
       maxDiskBytes:Number($('max-disk').value)*1048576,includeHosts:list('include-hosts'),excludeHosts:list('exclude-hosts'),
-      saveOnDevice:$('save-device').checked});
+      textShadow:$('text-shadow').checked,saveOnDevice:$('save-device').checked});
     const result=await window.Aidebug.writeConfig(c);if(!result.ok)throw new Error(result.stderr||'保存失败');
     $('settings-dialog').close();notify('配置已保存，模块下次加载时生效');
   }catch(error){notify(error.message);}
