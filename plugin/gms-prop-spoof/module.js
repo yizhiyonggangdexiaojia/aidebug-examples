@@ -155,16 +155,10 @@
     if (!processName) throw new Error('gms-prop-spoof requires an available process name');
     log('process=' + JSON.stringify(processName) + ' length=' + processName.length);
     // GMS manifest 使用 .unstable；:unstable 是本项目作用域中的同一目标名称。
-    const unstable = processName === 'com.google.android.gms.unstable' ||
+    const gms = processName === 'com.google.android.gms' ||
+        processName === 'com.google.android.gms.unstable' ||
         processName === 'com.google.android.gms:unstable';
     const vending = processName === 'com.android.vending';
-    if (!unstable && !vending) {
-        rpc.exports.verify = () => ({
-            pid: Process.id, process: processName, skipped: true, reason: 'not a PIF target'
-        });
-        log('skipped process=' + JSON.stringify(processName) + ' reason=not a PIF target');
-        return;
-    }
 
     stage = 'config';
     const moduleConfig = typeof __MODULE_CONFIG__ === 'object' && __MODULE_CONFIG__;
@@ -173,7 +167,7 @@
     }
     const config = parseConfig(moduleConfig.pifProp);
     // 工作区的允许点限定于 Build / property；不把 DEX Provider/签名开关静默忽略。
-    if (unstable && (config.spoofProvider || config.spoofSignature)) {
+    if (gms && (config.spoofProvider || config.spoofSignature)) {
         throw new Error('workspace permits Build/property only: set spoofProvider=false and spoofSignature=false');
     }
 
@@ -419,9 +413,9 @@
                 runtimeSdk + '; a higher value cannot add framework APIs');
         }
         const fields = [], fieldErrors = [];
-        const spoofBuild = (unstable && config.spoofBuild) ||
+        const spoofBuild = (gms && config.spoofBuild) ||
             (vending && config.spoofVendingBuild);
-        const spoofProperties = config.spoofProps && (unstable || (vending && spoofBuild));
+        const spoofProperties = config.spoofProps && (gms || (vending && spoofBuild));
         const properties = spoofProperties ? propertyRules(config) : {};
         const auxiliaryProperties = new Set([
             'init.svc.adbd', 'sys.usb.state', 'ro.board.first_api_level'

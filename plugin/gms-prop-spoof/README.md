@@ -2,7 +2,7 @@
 
 当前版本为 **0.4.0**，源码与配置同步自 aidebug 的 `src/plugins/gms-prop-spoof/`。
 [module.js](module.js) 在所选进程中应用 [pif.prop](pif.prop)：
-GMS unstable 按配置更新 Build 字段与 property 私有映射，Vending 使用对应的兼容分支。
+GMS 主进程和 unstable 按配置更新 Build 字段与 property 私有映射，Vending 使用对应的兼容分支。
 系统全局 `getprop` 保持原值；身份字段的修改不会补齐新版 framework API。
 
 进程分支直接使用运行时的 `Process.name`，保留完整进程名；spawn 使用启动通道捕获的身份。
@@ -13,9 +13,9 @@ GMS unstable 按配置更新 Build 字段与 property 私有映射，Vending 使
 
 1. 按[仓库教程](../../README.md)准备 aidebug 并启动服务。
 2. 管理 App 已内置同 ID 模块，也可导入本地构建的 `gms-prop-spoof.zip` 更新。
-   选择 GMS unstable 或 `com.android.vending` 作用域，使用 `attach` 模式并保存。
+   选择 GMS 主进程、unstable 或 `com.android.vending` 作用域，使用 `attach` 模式并保存。
    GMS unstable 的实际进程名为 `com.google.android.gms.unstable`；
-   管理器中也可能显示为 `com.google.android.gms:unstable`。GMS 主进程会跳过。
+   管理器中也可能显示为 `com.google.android.gms:unstable`。主进程为 `com.google.android.gms`。
 3. 从模块“配置”按钮打开 [WebUI](webroot/index.html)，导入或粘贴 `pif.prop`
    文本并保存，再手动开启模块。运行配置写入模块目录的 `config.json`。
 4. 查看模块日志与实际字段值。进程内字段一致性与平台实际返回的结果需分别核对。
